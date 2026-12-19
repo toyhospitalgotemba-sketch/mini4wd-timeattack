@@ -75,31 +75,7 @@ export function PinPad({ onComplete, error, disabled }) {
 }
 
 /** こども／おとな の切りかえ。おとなに切りかえるときは4けたPIN */
-export function ModeToggle() {
-  const { mode, setMode, api, me } = useApp();
-  const [ask, setAsk] = useState(false);
-  const [err, setErr] = useState('');
-  const verify = async (pin) => {
-    const real = await api.getAdultPin();
-    if (real == null) { setErr('ログインしてから きりかえてね'); return; }
-    if (pin === real) { setMode('adult'); setAsk(false); setErr(''); } else setErr('ばんごうが ちがうよ');
-  };
-  return (
-    <>
-      <div className="seg" role="group" aria-label="こども・おとな">
-        <button type="button" className={mode === 'kid' ? 'sel' : ''} onClick={() => setMode('kid')}>こども</button>
-        <button type="button" className={mode === 'adult' ? 'sel' : ''} onClick={() => (mode === 'adult' ? null : me ? setAsk(true) : setErr('ログインしてね') || setAsk(true))}>おとな</button>
-      </div>
-      {ask && (
-        <Dialog onClose={() => { setAsk(false); setErr(''); }} label="おとなモード">
-          <h2 className="label" style={{ fontSize: 22 }}>おとなの 4けたの ばんごう</h2>
-          <PinPad onComplete={verify} error={err} />
-          <button type="button" className="btn line sm" onClick={() => { setAsk(false); setErr(''); }}>やめる</button>
-        </Dialog>
-      )}
-    </>
-  );
-}
+export function ModeToggle() { return null; }
 
 /** 写真をえらぶ／とる（小さくして返す） */
 export function PhotoPicker({ value, onChange, label = 'しゃしんを とる', wide }) {

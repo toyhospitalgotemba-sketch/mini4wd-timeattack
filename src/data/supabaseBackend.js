@@ -129,6 +129,21 @@ export function createSupabaseBackend() {
       if (error) throw error;
       return sb.storage.from('app-images').getPublicUrl(path).data.publicUrl;
     },
+    async listTracks() {
+      const { data, error } = await sb.from('tracks').select('*').order('sort').order('created_at');
+      if (error) return [];
+      return data;
+    },
+    async addTrack(file, title) {
+      const ext = (file.name.split('.').pop() || 'mp3').toLowerCase().replace(/[^a-z0-9]/g, '') || 'mp3';
+      const path = `music/${crypto.randomUUID()}.${ext}`;
+      const { error } = await sb.storage.from('app-images').upload(path, file, { contentType: file.type || 'audio/mpeg', upsert: false });
+      if (error) throw error;
+      const url = sb.storage.from('app-images').getPublicUrl(path).data.publicUrl;
+      const { data: last } = await sb.from('tracks').select('sort').order('sort', { ascending: false }).limit(1);
+      return unwrap(await sb.from('tracks').insert({ title, url, sort: (last?.[0]?.sort || 0) + 1 }).select().single());
+    },
+    async deleteTrack(id) { unwrap(await sb.from('tracks').delete().eq('id', id)); },
     async getAdultPin() {
       const { data, error } = await sb.from('app_settings').select('value').eq('key', 'adult_pin').maybeSingle();
       if (error || !data) return null;

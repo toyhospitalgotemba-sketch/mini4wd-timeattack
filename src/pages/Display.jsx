@@ -4,11 +4,13 @@ import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useApp } from '../store.jsx';
 import { QrImage } from './EventDetail.jsx';
+import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonStandings } from '../lib/scoring.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
 const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', '年間'], ['auto', '自動']];
+const VIEWS = ['podium', 'list', 'points'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
 
 function useStageScale() {
@@ -34,6 +36,31 @@ function celebrate(rank) {
   }
 }
 
+function MusicBar() {
+  const [tracks] = useTracks();
+  const ref = useRef(null);
+  const [idx, setIdx] = useState(0);
+  const [playing, setPlaying] = useState(false);
+  const [vol, setVol] = useState(() => Number(localStorage.getItem('m4wd-vol') ?? 0.6));
+  const t = tracks.length ? tracks[idx % tracks.length] : null;
+  useEffect(() => { if (ref.current) ref.current.volume = vol; localStorage.setItem('m4wd-vol', String(vol)); }, [vol]);
+  useEffect(() => {
+    const a = ref.current; if (!a || !t) return;
+    if (playing) a.play().catch(() => setPlaying(false)); else a.pause();
+  }, [playing, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (!tracks.length) return null;
+  const next = () => setIdx((i) => (i + 1) % tracks.length);
+  return (
+    <div className="d-music">
+      <audio ref={ref} src={t?.url} preload="auto" onEnded={next} />
+      <button type="button" className={playing ? 'on' : ''} onClick={() => setPlaying((p) => !p)} aria-label="音楽">{playing ? '❚❚ 音楽' : '♪ 音楽'}</button>
+      <button type="button" onClick={next} aria-label="つぎの曲">▶▶</button>
+      <input type="range" min="0" max="1" step="0.05" value={vol} onChange={(e) => setVol(Number(e.target.value))} aria-label="音量" />
+      {playing && t && <span className="ttl">♪ {t.title}</span>}
+    </div>
+  );
+}
+
 export default function Display() {
   const { events, attempts, machines, byPlayer, byMachine, liveEvent, loading } = useApp();
   const [sp] = useSearchParams();
@@ -43,6 +70,12 @@ export default function Display() {
   const [banner, setBanner] = useState(null);
   const [holdPodium, setHoldPodium] = useState(false);
   const prev = useRef(null);
+  const goRef = useRef(() => {});
+  const touch = useRef(null);
+  const [active, setActive] = useState(true);
+  const idle = useRef(null);
+  const wake = () => { setActive(true); clearTimeout(idle.current); idle.current = setTimeout(() => setActive(false), 4000); };
+  useEffect(() => { wake(); return () => clearTimeout(idle.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const ev = (sp.get('event') && events.find((e) => e.id === sp.get('event'))) || liveEvent;
 
   const ranking = useMemo(() => (ev ? rankEvent(attempts, ev.id) : []), [attempts, ev]);
@@ -87,11 +120,16 @@ export default function Display() {
     const h = (e) => {
       if (e.key === '1') setMode('podium'); if (e.key === '2') setMode('list'); if (e.key === '3') setMode('points'); if (e.key === '4') setMode('auto');
       if (e.key === 'f' || e.key === 'F') toggleFull();
+      if (e.key === 'ArrowLeft') goRef.current(-1); if (e.key === 'ArrowRight') goRef.current(1);
     };
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
   }, []);
 
   const shown = mode === 'auto' ? (holdPodium ? 'podium' : ['podium', 'list', 'points'][autoIdx]) : holdPodium && mode === 'podium' ? 'podium' : mode;
+  const go = (dir) => { const i = VIEWS.indexOf(shown); setMode(VIEWS[(i + dir + VIEWS.length) % VIEWS.length]); setHoldPodium(false); wake(); };
+  goRef.current = go;
+  const onDown = (e) => { if (e.target.closest('button, input, a')) { touch.current = null; return; } touch.current = { x: e.clientX, y: e.clientY }; };
+  const onUp = (e) => { const t0 = touch.current; touch.current = null; if (!t0) return; const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1); };
   const photoOf = (r) => byMachine[r.machineId]?.photo_url || null;
 
   const Header = (
@@ -113,16 +151,19 @@ export default function Display() {
   else body = <PodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} ev={ev} />;
 
   return (
-    <div className="display-root">
+    <div className={'display-root' + (active ? ' active' : '')} onPointerMove={wake} onPointerDown={(e) => { wake(); onDown(e); }} onPointerUp={onUp}>
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
         {Header}
         {body}
         {banner && shown !== 'podium' && <div style={{ position: 'absolute', left: 48, right: 48, bottom: 28 }}><div className="d-banner">{banner.text}</div></div>}
       </div>
+      <button type="button" className="d-arrow l" onClick={() => go(-1)} aria-label="まえの画面">‹</button>
+      <button type="button" className="d-arrow r" onClick={() => go(1)} aria-label="つぎの画面">›</button>
       <div className="d-ctrl">
         {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}
         <button type="button" onClick={toggleFull}>全画面</button>
       </div>
+      <MusicBar />
     </div>
   );
 }

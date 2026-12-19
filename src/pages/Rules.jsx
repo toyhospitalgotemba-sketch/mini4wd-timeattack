@@ -26,7 +26,6 @@ export default function Rules() {
   return (
     <>
       <PageHead title={mode === 'kid' ? 'ミニ四駆の ルール' : 'ミニ四駆 走行ルール'} back={me ? '/' : '/login'} />
-      <ModeToggle />
       {mode === 'kid' ? (
         <div className="col" style={{ gap: 12 }}>
           {KID.map(([t, b], i) => (
@@ -36,8 +35,9 @@ export default function Rules() {
             </div>
           ))}
         </div>
-      ) : (
-        <div className="col" style={{ gap: 12 }}>
+      ) : null}
+      <div className="col" style={{ gap: 12 }}>
+          <div className="sechead">くわしい ルール（おとなの人も 見てね）</div>
           <div className="card"><div className="label">車検の基本（全シャーシ共通）</div>
             {SPEC.map(([a, b]) => <div key={a} className="kv" style={{ fontSize: 15 }}><span>{a}</span><span>{b}</span></div>)}</div>
           {ADULT.map(([t, items]) => (
@@ -49,8 +49,6 @@ export default function Rules() {
             <a href={SOURCE} target="_blank" rel="noreferrer" style={{ fontSize: 15, fontWeight: 800, color: '#1e50d2' }}>出典：タミヤ ミニ四駆公認競技会規則</a>
           </div>
         </div>
-      )}
-      {mode === 'kid' && <p className="hint">くわしい ルールは おとなモードで みられるよ。</p>}
     </>
   );
 }

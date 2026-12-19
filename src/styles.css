@@ -80,8 +80,8 @@ textarea.field { height: 90px; padding: 10px 14px; font-size: 17px; font-weight:
 
 .back { width: 44px; height: 44px; border-radius: 50%; background: #fff; border: 2px solid var(--line); display: inline-flex; align-items: center; justify-content: center; text-decoration: none; flex: none; }
 .nav { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 2px solid var(--line); display: flex; justify-content: center; padding-bottom: env(safe-area-inset-bottom); z-index: 20; }
-.nav-in { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(5, 1fr); }
-.nav a { padding: 10px 2px 12px; text-align: center; font-size: 13px; font-weight: 800; text-decoration: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.nav-in { width: 100%; max-width: 480px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.nav a { min-width: 0; white-space: nowrap; overflow: hidden; padding: 10px 2px 12px; text-align: center; font-size: 12px; font-weight: 800; text-decoration: none; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .nav a.on { color: var(--blue); }
 .nav svg { width: 24px; height: 24px; }
 
@@ -110,8 +110,18 @@ textarea.field { height: 90px; padding: 10px 14px; font-size: 17px; font-weight:
 .d-head h1 { font-size: 48px; font-weight: 800; }
 .d-live { background: var(--yellow); color: var(--navy); font-weight: 800; font-size: 24px; padding: 6px 18px; border-radius: 999px; }
 .d-sub { font-size: 28px; color: #c4cff0; font-weight: 500; }
-.d-ctrl { position: fixed; right: 12px; bottom: 12px; display: flex; gap: 6px; z-index: 10; opacity: .15; transition: opacity .2s; }
-.d-ctrl:hover { opacity: 1; }
+.display-root { touch-action: pan-y; user-select: none; }
+.d-ctrl { position: fixed; left: 50%; transform: translateX(-50%); bottom: 14px; display: flex; gap: 8px; z-index: 10; opacity: .15; transition: opacity .3s; }
+.display-root.active .d-ctrl, .display-root.active .d-arrow, .display-root.active .d-music { opacity: .9; }
+.display-root.active .d-arrow { opacity: .55; }
+.d-ctrl:hover, .d-music:hover, .d-arrow:hover { opacity: 1 !important; }
+.d-arrow { position: fixed; top: 50%; transform: translateY(-50%); width: 48px; height: 96px; border: 0; border-radius: 24px; background: rgba(255,255,255,.8); color: var(--navy); font-size: 52px; font-weight: 800; line-height: 1; padding: 0 0 10px; z-index: 10; opacity: 0; transition: opacity .3s; cursor: pointer; }
+.d-arrow.l { left: 10px; } .d-arrow.r { right: 10px; }
+.d-music { position: fixed; left: 12px; bottom: 14px; display: flex; align-items: center; gap: 8px; z-index: 10; opacity: .15; transition: opacity .3s; max-width: 32vw; }
+.d-music button { height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; }
+.d-music button.on { background: var(--yellow); }
+.d-music input { width: 80px; }
+.d-music .ttl { color: #fff; font-weight: 800; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .d-ctrl button { height: 36px; padding: 0 12px; border-radius: 18px; border: 0; background: #fff; font-weight: 800; font-size: 14px; }
 .d-ctrl button.on { background: var(--yellow); }
 .d-banner { height: 64px; border-radius: 32px; background: var(--yellow); color: var(--navy); font-size: 32px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 28px; white-space: nowrap; overflow: hidden; }

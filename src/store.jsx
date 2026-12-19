@@ -12,7 +12,7 @@ export function AppProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
   const [meId, setMeId] = useState(null);
-  const [mode, setModeState] = useState(() => localStorage.getItem('m4wd-mode') || 'kid');
+  const [mode, _setModeState] = useState('kid');
   const timer = useRef(null);
 
   const load = useCallback(async () => {
@@ -44,8 +44,8 @@ export function AppProvider({ children }) {
   const me = useMemo(() => data.players.find((p) => p.id === meId) || null, [data.players, meId]);
   const liveEvent = useMemo(() => pickLiveEvent(data.events), [data.events]);
 
-  const setMode = useCallback((m) => { localStorage.setItem('m4wd-mode', m); setModeState(m); }, []);
-  const tx = useCallback((kid, adult) => (mode === 'adult' ? adult ?? kid : kid), [mode]);
+  const setMode = useCallback(() => {}, []);
+  const tx = useCallback((kid) => kid, []);
 
   const value = useMemo(() => ({
     ...data, loading, error, me, meId, liveEvent, mode, setMode, tx, isDemo, reload: load,

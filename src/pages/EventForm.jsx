@@ -8,7 +8,7 @@ import { todayStr } from '../lib/format.js';
 export default function EventForm() {
   const { id } = useParams();
   const nav = useNavigate();
-  const { byEvent, api, mode } = useApp();
+  const { byEvent, api } = useApp();
   const ex = id ? byEvent[id] : null;
   const [f, setF] = useState(() => ({
     event_date: ex?.event_date || todayStr(), time_text: ex?.time_text ?? '13:00〜16:00', place: ex?.place || '',
@@ -20,7 +20,6 @@ export default function EventForm() {
   const qrRef = useRef(null);
   const set = (k) => (e) => setF((s) => ({ ...s, [k]: e.target.value }));
 
-  if (mode !== 'adult') return <><PageHead title="開催の追加" back="" /><p className="hint">おとなモードで使えます。ホームの「おとな」に切り替えてください。</p><ModeToggle /></>;
 
   const scan = async (e) => {
     const file = e.target.files?.[0]; e.target.value = '';

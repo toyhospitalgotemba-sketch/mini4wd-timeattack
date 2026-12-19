@@ -163,6 +163,20 @@ export function createLocalBackend() {
     async uploadImage(blob) {
       return new Promise((resolve, reject) => { const r = new FileReader(); r.onload = () => resolve(r.result); r.onerror = reject; r.readAsDataURL(blob); });
     },
+    async listTracks() {
+      const names = ['スタートダッシュ','ストレートフルスロットル','ハイスピードコーナー','ターボチャージ','ジャンプセクション','ゴールラインへ','ナイトサーキット','ライバルバトル','サンデーレース','チャンピオンロード'];
+      load(); if (!db.tracks) { db.tracks = names.map((t, i) => ({ id: 'tr' + (i + 1), title: t, url: `/music/track${String(i + 1).padStart(2, '0')}.mp3`, sort: i + 1 })); save(false); }
+      return JSON.parse(JSON.stringify(db.tracks));
+    },
+    async addTrack(file, title) {
+      await this.listTracks();
+      const url = await new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(file); });
+      const t = { id: 'tr' + Date.now(), title, url, sort: db.tracks.length + 1 };
+      db.tracks.push(t);
+      try { save(false); } catch { db.tracks.pop(); throw new Error('デモでは おおきい ファイルは ほぞんできません'); }
+      return t;
+    },
+    async deleteTrack(id) { await this.listTracks(); db.tracks = db.tracks.filter((t) => t.id !== id); save(false); },
     async getAdultPin() { load(); return db.adultPin; },
     async resetDemo() { localStorage.removeItem(KEY); localStorage.removeItem(SESSION); load(); save(); },
   };
