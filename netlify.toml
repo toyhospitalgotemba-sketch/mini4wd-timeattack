@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# どのURLを開いても index.html を返す（React Router用）
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
