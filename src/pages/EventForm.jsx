@@ -11,8 +11,8 @@ export default function EventForm() {
   const { byEvent, api } = useApp();
   const ex = id ? byEvent[id] : null;
   const [f, setF] = useState(() => ({
-    event_date: ex?.event_date || todayStr(), time_text: ex?.time_text ?? '13:00〜16:00', place: ex?.place || '',
-    course_name: ex?.course_name || '', course_url: ex?.course_url || '',
+    event_date: ex?.event_date || todayStr(), time_text: ex?.time_text ?? '9:00〜11:30', place: ex?.place ?? '富士見原集会所',
+    course_name: ex?.course_name ?? '富士スピードウェイ', course_url: ex?.course_url || '',
   }));
   const [image, setImage] = useState(ex?.course_image_url || null);
   const [msg, setMsg] = useState('');
@@ -48,13 +48,13 @@ export default function EventForm() {
   };
   return (
     <>
-      <PageHead title={ex ? '開催の編集' : '開催の追加'} back="" />
+      <PageHead title={ex ? '開催の変更' : '開催の追加'} back="" />
       <div className="grid2">
         <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="d">日付</label><input id="d" type="date" className="field sm" value={f.event_date} onChange={set('event_date')} /></div>
-        <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="t">時間</label><input id="t" className="field sm" value={f.time_text} onChange={set('time_text')} placeholder="13:00〜16:00" /></div>
+        <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="t">時間</label><input id="t" className="field sm" value={f.time_text} onChange={set('time_text')} placeholder="9:00〜11:30" /></div>
       </div>
-      <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="p">場所</label><input id="p" className="field sm" value={f.place} onChange={set('place')} placeholder="○○サーキット" /></div>
-      <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="c">コース名</label><input id="c" className="field sm" value={f.course_name} onChange={set('course_name')} placeholder="タムラコース" /></div>
+      <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="p">場所</label><input id="p" className="field sm" value={f.place} onChange={set('place')} placeholder="富士見原集会所" /></div>
+      <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="c">コース名</label><input id="c" className="field sm" value={f.course_name} onChange={set('course_name')} placeholder="富士スピードウェイ" /></div>
       <div className="col">
         <div className="label" style={{ fontSize: 15 }}>コースの取り込み</div>
         <div className="grid2">

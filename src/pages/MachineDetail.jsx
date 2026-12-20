@@ -23,7 +23,7 @@ export default function MachineDetail() {
   };
   return (
     <>
-      <PageHead title={tx('マシン しょうかい', 'マシン紹介')} back="/machines" right={canEditMachine(me, owner) ? <Link className="btn sm line" to={`/machines/${id}/edit`}>{tx('へんしゅう', '編集')}</Link> : null} />
+      <PageHead title={tx('マシン しょうかい', 'マシン紹介')} back="/machines" right={canEditMachine(me, owner) ? <Link className="btn sm line" to={`/machines/${id}/edit`}>{tx('へんこう', '変更')}</Link> : null} />
       <Photo src={m.photo_url} wide label="マシン写真" />
       <div className="row between">
         <div style={{ fontSize: 30, fontWeight: 800, lineHeight: 1.2 }}>{m.name}</div>

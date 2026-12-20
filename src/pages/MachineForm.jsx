@@ -18,7 +18,7 @@ export default function MachineForm() {
   const [comment, setComment] = useState(ex?.comment || '');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
-  if (ex && !canEditMachine(me, owner)) return <><PageHead title="マシン" back="" /><p className="hint">じぶんの マシンだけ へんしゅう できるよ</p></>;
+  if (ex && !canEditMachine(me, owner)) return <><PageHead title="マシン" back="" /><p className="hint">じぶんの マシンだけ へんこう できるよ</p></>;
 
   const save = async () => {
     setBusy(true); setErr('');
@@ -38,7 +38,7 @@ export default function MachineForm() {
   };
   return (
     <>
-      <PageHead title={ex ? tx('マシンを なおす', 'マシンを編集') : tx('あたらしい マシン', '新しいマシン')} back="" />
+      <PageHead title={ex ? tx('マシンを なおす', 'マシンを変更') : tx('あたらしい マシン', '新しいマシン')} back="" />
       {owner && ownerId !== me.id && <p className="hint">{owner.name} の マシンを とうろくします</p>}
       <div className="col"><label className="label" htmlFor="mn">{tx('マシンの なまえ', 'マシンの名前')}</label><input id="mn" className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="ブルースパーク" /></div>
       <PhotoPicker value={photo} onChange={setPhoto} label={tx('しゃしんを とる', '写真を撮る・選ぶ')} />

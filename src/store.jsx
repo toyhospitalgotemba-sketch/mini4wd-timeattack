@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { backend, isDemo } from './data/index.js';
 import { pickLiveEvent } from './lib/events.js';
+import { todayStr } from './lib/format.js';
 
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
@@ -42,6 +43,21 @@ export function AppProvider({ children }) {
   }, [load, loadSoon, refreshMe]);
 
   const me = useMemo(() => data.players.find((p) => p.id === meId) || null, [data.players, meId]);
+
+  // ログインした日が走行会当日なら、その日の走行会に自動で参加扱いにする。
+  // 同じ画面で参加を取り消した場合は、再読み込みまで自動で戻さない。
+  const autoJoined = useRef(new Set());
+  useEffect(() => {
+    if (!me || loading) return;
+    const today = todayStr();
+    const ev = data.events.find((e) => e.event_date === today);
+    if (!ev) return;
+    const key = `${me.id}:${ev.id}`;
+    if (autoJoined.current.has(key)) return;
+    autoJoined.current.add(key);
+    if (data.rsvps.some((r) => r.event_id === ev.id && r.player_id === me.id)) return;
+    backend.toggleRsvp(ev.id, me.id, true).then(load).catch(() => {});
+  }, [me, loading, data.events, data.rsvps, load]);
   const liveEvent = useMemo(() => pickLiveEvent(data.events), [data.events]);
 
   const setMode = useCallback(() => {}, []);

@@ -324,3 +324,14 @@ html[data-theme="light"] .champions-label { color: var(--blue); }
 .champion-chip { background: rgba(255,255,255,.12); border-radius: 999px; padding: 6px 18px; white-space: nowrap; }
 html[data-theme="light"] .champion-chip { background: #fff; }
 .champion-chip.now { outline: 3px solid var(--yellow); }
+
+/* 下タブ: 大きめ・アイコン＋文字（スマホでも）、4つ（ホーム/タイム/よてい/モニター） */
+.nav-in { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.nav a { font-size: 15px; min-height: 80px; padding: 16px 2px 12px; gap: 4px; }
+.nav svg { width: 34px; height: 34px; }
+.nav .nav-label { display: block; }
+@media (min-width: 768px) { .nav-in { max-width: 720px; } .nav a { font-size: 16px; } }
+.nav a.nav-monitor { margin: 14px 8px 10px; padding-top: 10px; min-height: 64px; }
+.app { padding-bottom: 148px; }
+.home-page, .input-page { height: calc(100dvh - 148px - 32px); }
+.input-actions { bottom: 104px; }

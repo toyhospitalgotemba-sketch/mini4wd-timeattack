@@ -48,14 +48,14 @@ export default function Admin() {
       <PageHead title="管理" back="/" />
       <Link className="btn blue big" to="/events/new">＋ 開催日を追加</Link>
       <div className="col" style={{ gap: 8 }}>
-        <div className="label" style={{ fontSize: 15 }}>開催の一覧（なおすときは「編集」）</div>
+        <div className="label" style={{ fontSize: 15 }}>開催の一覧（なおすときは「変更」）</div>
         {sorted.map((e) => (
           <div key={e.id} className="card row between" style={{ padding: 10, flexDirection: 'row' }}>
             <div className="col" style={{ gap: 2, minWidth: 0 }}>
               <div style={{ fontWeight: 800, fontSize: 16 }}>{formatDateShort(e.event_date)} {e.is_live && <span className="badge">開催中</span>}</div>
               <div className="hint">{e.place} {e.course_name}</div>
             </div>
-            <Link className="btn line sm" to={`/events/${e.id}/edit`}>編集</Link>
+            <Link className="btn line sm" to={`/events/${e.id}/edit`}>変更</Link>
           </div>
         ))}
         {!sorted.length && <p className="hint">まだ 開催が ありません</p>}

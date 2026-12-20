@@ -25,6 +25,30 @@ export function EventCard({ ev, extra }) {
   );
 }
 
+
+/** 参加ボタン＋人数。当日9時を過ぎたら「参加人数」、それまでは「参加予定人数」 */
+export function RsvpRow({ ev }) {
+  const { rsvps, me, tx, api } = useApp();
+  const [busy, setBusy] = useState(false);
+  const going = rsvps.filter((r) => r.event_id === ev.id);
+  const iGo = !!me && going.some((r) => r.player_id === me.id);
+  const started = ev.event_date < todayStr() || (ev.event_date === todayStr() && new Date().getHours() >= 9);
+  const label = started ? tx('さんか にんずう', '参加人数') : tx('さんか よてい にんずう', '参加予定人数');
+  const toggle = async () => {
+    if (!me || busy) return;
+    setBusy(true);
+    try { await api.act((b) => b.toggleRsvp(ev.id, me.id, !iGo)); } finally { setBusy(false); }
+  };
+  return (
+    <div className="row between" style={{ gap: 10, padding: '0 4px' }}>
+      <div style={{ fontSize: 16, fontWeight: 800 }}>{label}　{going.length}{tx('にん', '人')}</div>
+      <button type="button" className={'btn sm ' + (iGo ? 'gray' : 'blue')} disabled={busy || !me} onClick={toggle}>
+        {iGo ? tx('さんかを やめる', '参加を取り消す') : tx('さんか', '参加')}
+      </button>
+    </div>
+  );
+}
+
 export default function Schedule() {
   const { events, attempts, byPlayer, tx } = useApp();
   const nav = useNavigate();
@@ -44,7 +68,12 @@ export default function Schedule() {
       <div className="col" style={{ gap: 10 }}>
         {list.map((ev) => {
           const win = tab === 'past' ? rankEvent(attempts, ev.id)[0] : null;
-          return <EventCard key={ev.id} ev={ev} extra={win && <div style={{ fontSize: 14, fontWeight: 800, color: '#0b6b3a' }}>1位 {byPlayer[win.playerId]?.name}</div>} />;
+          return (
+            <div key={ev.id} className="col" style={{ gap: 6 }}>
+              <EventCard ev={ev} extra={win && <div style={{ fontSize: 14, fontWeight: 800, color: '#0b6b3a' }}>1位 {byPlayer[win.playerId]?.name}</div>} />
+              <RsvpRow ev={ev} />
+            </div>
+          );
         })}
         {!list.length && <p className="hint">{tab === 'up' ? tx('よていは まだ ないよ', '予定はまだありません') : tx('まだ ないよ', 'まだありません')}</p>}
       </div>

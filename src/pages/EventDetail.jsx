@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import QRCode from 'qrcode';
 import { useApp } from '../store.jsx';
 import { Avatar, PageHead, Photo } from '../components/ui.jsx';
-import { formatDateLong } from '../lib/format.js';
+import { formatDateLong, todayStr } from '../lib/format.js';
 
 export function QrImage({ text, size = 96 }) {
   const [src, setSrc] = useState('');
@@ -21,7 +21,7 @@ export default function EventDetail() {
   const iGo = going.some((p) => p.id === me.id);
   return (
     <>
-      <PageHead title={tx('かいさい じょうほう', '開催情報')} back="/schedule" right={mode === 'adult' ? <Link className="btn sm line" to={`/events/${id}/edit`}>編集</Link> : null} />
+      <PageHead title={tx('かいさい じょうほう', '開催情報')} back="/schedule" right={mode === 'adult' ? <Link className="btn sm line" to={`/events/${id}/edit`}>変更</Link> : null} />
       <div className="card">
         <div className="kv"><span>{tx('ひにち', '日付')}</span><span>{formatDateLong(ev.event_date)}</span></div>
         <div className="kv"><span>{tx('じかん', '時間')}</span><span>{ev.time_text || '—'}</span></div>
@@ -37,7 +37,7 @@ export default function EventDetail() {
       )}
       {!ev.course_url && !ev.course_image_url && <p className="hint">{tx('コースは まだ とうろくされていないよ', 'コースは未登録です')}</p>}
       <div className="col">
-        <div className="label" style={{ fontSize: 15 }}>{tx('さんか よてい', '参加予定')}　{going.length}{tx('にん', '人')}</div>
+        <div className="label" style={{ fontSize: 15 }}>{(ev.event_date < todayStr() || (ev.event_date === todayStr() && new Date().getHours() >= 9)) ? tx('さんか にんずう', '参加人数') : tx('さんか よてい にんずう', '参加予定人数')}　{going.length}{tx('にん', '人')}</div>
         <div className="row wrap" style={{ gap: 6 }}>
           {going.map((p) => <span key={p.id} className="row" style={{ background: '#e6edff', color: '#1e50d2', fontWeight: 800, padding: '4px 12px 4px 4px', borderRadius: 999, gap: 6 }}><Avatar name={p.name} size={24} />{p.name}</span>)}
         </div>

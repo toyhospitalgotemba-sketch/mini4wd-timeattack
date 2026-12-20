@@ -140,7 +140,6 @@ export function BottomNav() {
   const items = [
     ['/', 'home', tx('ホーム', 'ホーム')],
     ['/input', 'time', tx('タイム', 'タイム')],
-    ['/machines', 'car', tx('マシン', 'マシン')],
     ['/schedule', 'cal', tx('よてい', 'よてい')],
     // モニターは大型画面用なので一番右に置いて差別化する
     ['/display', 'monitor', tx('モニター', 'モニター')],
