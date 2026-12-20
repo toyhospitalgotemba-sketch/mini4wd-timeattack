@@ -8,11 +8,12 @@ import { QrImage } from './EventDetail.jsx';
 import { COURSE_LENGTH, COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.js';
 import { COURSE_IMAGE } from '../lib/courseImage.js';
 import { useTracks } from '../lib/useTracks.js';
-import { F1_POINTS, diffRanking, rankEvent, seasonStandings } from '../lib/scoring.js';
+import { F1_POINTS, diffRanking, rankEvent, seasonChampions, seasonStandings } from '../lib/scoring.js';
+import { playFanfare, stopFanfare } from '../lib/fanfare.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
-const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', '年間'], ['course', 'コース'], ['auto', '自動']];
+const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', 'シリーズ'], ['course', 'コース'], ['auto', '自動']];
 const VIEWS = ['podium', 'list', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
 
@@ -39,7 +40,7 @@ function celebrate(rank) {
   }
 }
 
-function MusicBar() {
+function MusicBar({ soundOn, setSoundOn }) {
   const [tracks] = useTracks();
   const ref = useRef(null);
   const [idx, setIdx] = useState(0);
@@ -49,17 +50,19 @@ function MusicBar() {
   useEffect(() => { if (ref.current) ref.current.volume = vol; localStorage.setItem('m4wd-vol', String(vol)); }, [vol]);
   useEffect(() => {
     const a = ref.current; if (!a || !t) return;
-    if (playing) a.play().catch(() => setPlaying(false)); else a.pause();
-  }, [playing, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  if (!tracks.length) return null;
+    if (playing && soundOn) a.play().catch(() => setPlaying(false)); else a.pause();
+  }, [playing, soundOn, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = () => setIdx((i) => (i + 1) % tracks.length);
   return (
     <div className="d-music">
-      <audio ref={ref} src={t?.url} preload="auto" onEnded={next} />
-      <button type="button" className={playing ? 'on' : ''} onClick={() => setPlaying((p) => !p)} aria-label="音楽">{playing ? '❚❚ 音楽' : '♪ 音楽'}</button>
-      <button type="button" onClick={next} aria-label="つぎの曲">▶▶</button>
-      <input type="range" min="0" max="1" step="0.05" value={vol} onChange={(e) => setVol(Number(e.target.value))} aria-label="音量" />
-      {playing && t && <span className="ttl">♪ {t.title}</span>}
+      {t && <audio ref={ref} src={t.url} preload="auto" onEnded={next} />}
+      <button type="button" className={soundOn ? 'on' : ''} onClick={() => { setSoundOn(!soundOn); if (soundOn) stopFanfare(); }} aria-label="音のオンオフ">{soundOn ? '🔊 音' : '🔇 音'}</button>
+      {tracks.length > 0 && <>
+        <button type="button" className={playing && soundOn ? 'on' : ''} onClick={() => { setPlaying((p) => !p); if (!soundOn) setSoundOn(true); }} aria-label="音楽">{playing && soundOn ? '❚❚ 音楽' : '♪ 音楽'}</button>
+        <button type="button" onClick={next} aria-label="つぎの曲">▶▶</button>
+        <input type="range" min="0" max="1" step="0.05" value={vol} onChange={(e) => setVol(Number(e.target.value))} aria-label="音量" />
+        {playing && soundOn && t && <span className="ttl">♪ {t.title}</span>}
+      </>}
     </div>
   );
 }
@@ -78,6 +81,9 @@ export default function Display() {
   const [active, setActive] = useState(true);
   const [award, setAward] = useState(null); // null | 3 | 2 | 1 | 'done'
   const [isFull, setIsFull] = useState(false);
+  const [soundOn, setSoundOn] = useState(() => localStorage.getItem('m4wd-sound') !== 'off');
+  useEffect(() => { localStorage.setItem('m4wd-sound', soundOn ? 'on' : 'off'); }, [soundOn]);
+  const [pointsYear, setPointsYear] = useState(null);
   useEffect(() => { const h = () => setIsFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', h); return () => document.removeEventListener('fullscreenchange', h); }, []);
   const idle = useRef(null);
   const wake = () => { setActive(true); clearTimeout(idle.current); idle.current = setTimeout(() => setActive(false), 4000); };
@@ -85,8 +91,9 @@ export default function Display() {
   const ev = (sp.get('event') && events.find((e) => e.id === sp.get('event'))) || liveEvent;
 
   const ranking = useMemo(() => (ev ? rankEvent(attempts, ev.id) : []), [attempts, ev]);
-  const year = ev ? Number(ev.event_date.slice(0, 4)) : new Date().getFullYear();
+  const year = pointsYear ?? (ev ? Number(ev.event_date.slice(0, 4)) : new Date().getFullYear());
   const season = useMemo(() => seasonStandings(events, attempts, year), [events, attempts, year]);
+  const champions = useMemo(() => seasonChampions(events, attempts), [events, attempts]);
 
   // 画面を点けたままにする
   useEffect(() => {
@@ -132,6 +139,10 @@ export default function Display() {
   }, []);
 
   useEffect(() => {
+    if (award === 3 && soundOn) playFanfare();
+    if (award === null) stopFanfare();
+  }, [award, soundOn]);
+  useEffect(() => {
     if (award === null || award === 'done') return;
     celebrate(award);
     const t = setTimeout(() => setAward(award === 3 ? 2 : award === 2 ? 1 : 'done'), 3000);
@@ -149,9 +160,9 @@ export default function Display() {
     <header className="d-head">
       <div className="row" style={{ gap: 20 }}>
         {ev?.is_live && <span className="d-live">LIVE</span>}
-        <h1>ミニ四駆 タイムアタック</h1>
+        <h1>{({ podium: '表彰台', list: '全員', points: `${year}年シリーズ`, course: 'コース' })[shown] || '表彰台'}</h1>
       </div>
-      <div className="d-sub">{ev ? `${formatDateShort(ev.event_date)}　${ev.place || ''}` : ''}{shown === 'points' ? `　${year}年 ベスト6戦の ごうけい` : ''}</div>
+      <div className="d-sub">{ev ? `${formatDateShort(ev.event_date)}　${ev.place || ''}` : ''}{shown === 'points' ? `　ベスト6戦の ごうけい` : ''}</div>
     </header>
   );
 
@@ -160,7 +171,7 @@ export default function Display() {
   else if (loading) body = <div className="empty">よみこみちゅう…</div>;
   else if (!ev) body = <div className="empty">かいさいが まだ ないよ</div>;
   else if (shown === 'course') body = <CourseView ev={ev} />;
-  else if (shown === 'points') body = <PointsView season={season} ev={ev} byPlayer={byPlayer} byMachine={byMachine} machines={machines} attempts={attempts} />;
+  else if (shown === 'points') body = <PointsView season={season} year={year} champions={champions} onYear={(y) => setPointsYear(y)} byPlayer={byPlayer} byMachine={byMachine} machines={machines} attempts={attempts} />;
   else if (!ranking.length) body = <div className="empty">まだ きろくが ないよ。さいしょの タイムを いれよう！</div>;
   else if (shown === 'list') body = <ListView ranking={ranking} byPlayer={byPlayer} photoOf={photoOf} />;
   else body = <PodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} ev={ev} />;
@@ -181,7 +192,7 @@ export default function Display() {
         <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
         <button type="button" onClick={toggleFull}>全画面</button>
       </div>
-      <MusicBar />
+      <MusicBar soundOn={soundOn} setSoundOn={setSoundOn} />
     </div>
   );
 }
@@ -351,7 +362,7 @@ function ListView({ ranking, byPlayer, photoOf }) {
   );
 }
 
-function PointsView({ season, ev, byPlayer, byMachine, machines, attempts }) {
+function PointsView({ season, year, champions, onYear, byPlayer, byMachine, machines, attempts }) {
   const COLS = 12;
   const all = season.events;
   const numbered = all.map((e, i) => ({ e, n: i + 1 }));
@@ -369,7 +380,11 @@ function PointsView({ season, ev, byPlayer, byMachine, machines, attempts }) {
     <LayoutGroup>
       <section className="list-wrap" style={{ padding: '28px 48px', gap: 10 }}>
         <div className="list-title" style={{ height: 44, gap: 24 }}>
-          <h2 style={{ whiteSpace: 'nowrap' }}>{ev ? ev.event_date.slice(0, 4) : ''}ねん ポイントランキング</h2>
+          <div className="row" style={{ gap: 12 }}>
+            <button type="button" className="year-btn" onClick={() => onYear(year - 1)} aria-label="まえの年">‹</button>
+            <h2 style={{ whiteSpace: 'nowrap' }}>{year}年シリーズ</h2>
+            <button type="button" className="year-btn" onClick={() => onYear(year + 1)} aria-label="つぎの年">›</button>
+          </div>
           <div className="row" style={{ gap: 8 }}>
             {F1_POINTS.map((p, i) => <div key={i} className="row" style={{ gap: 6, alignItems: 'baseline', background: '#1b2b5e', borderRadius: 999, padding: '6px 14px' }}><span style={{ fontSize: 20, color: '#c4cff0' }}>{i + 1}い</span><span style={{ fontSize: 26, fontWeight: 800 }}>{p}</span></div>)}
           </div>
@@ -406,6 +421,16 @@ function PointsView({ season, ev, byPlayer, byMachine, machines, attempts }) {
               </motion.div>
             );
           })}
+        </div>
+        <div className="champions-bar">
+          <span className="champions-label">🏆 歴代シリーズチャンピオン</span>
+          {champions.length
+            ? champions.map((c) => (
+              <span key={c.year} className={'champion-chip' + (c.year === year ? ' now' : '')}>
+                {c.year}年 {byPlayer[c.playerId]?.name}（{c.total}pt{c.year === year ? '・いまの首位' : ''}）
+              </span>
+            ))
+            : <span>まだ いないよ</span>}
         </div>
       </section>
     </LayoutGroup>

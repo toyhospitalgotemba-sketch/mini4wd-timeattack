@@ -1,39 +1,78 @@
-import { Link } from 'react-router-dom';
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { Avatar, Icon } from '../components/ui.jsx';
+import { Avatar, Dialog, Icon, useToast } from '../components/ui.jsx';
 import { daysUntil, formatDateShort } from '../lib/format.js';
 
 export default function Home() {
   const { me, tx, liveEvent, api } = useApp();
+  const nav = useNavigate();
+  const [toast, say] = useToast();
+  const [profile, setProfile] = useState(false);
+  const [newName, setNewName] = useState('');
+  const [busy, setBusy] = useState(false);
   const ev = liveEvent;
   const d = ev ? daysUntil(ev.event_date) : null;
   const when = ev ? (d === 0 ? tx('きょう！', '本日開催') : d > 0 ? `あと${d}日` : '') : '';
+
+  const rename = async () => {
+    const name = newName.trim();
+    if (!name || name === me.name) return;
+    if (!window.confirm(`なまえを「${me.name}」から「${name}」に かえますか？\nまえの きろくの なまえも かわります。`)) return;
+    setBusy(true);
+    try { await api.act((b) => b.renamePlayer(me.id, name)); say('なまえを かえたよ'); setProfile(false); }
+    catch (e) { say(e.message); } finally { setBusy(false); }
+  };
+  const hideMe = async () => {
+    if (!window.confirm('なまえを こうほから けしますか？\nまえの きろくの なまえと タイムは のこります。')) return;
+    setBusy(true);
+    try {
+      await api.act((b) => b.setPlayerHidden(me.id, true));
+      await api.signOut();
+      nav('/login', { replace: true });
+    } catch (e) { say(e.message); setBusy(false); }
+  };
+
   return (
-    <>
-      <div className="row between">
-        <div className="col" style={{ gap: 2 }}>
-          <h1 className="title" style={{ fontSize: 24 }}>ミニ四駆 タイムアタック</h1>
+    <div className="home-page">
+      <div className="row between" style={{ paddingRight: 52 }}>
+        <div className="hint" style={{ minWidth: 0 }}>
           {ev
-            ? <div className="hint">{formatDateShort(ev.event_date)}　{ev.place}　{ev.course_name} {when && <span className="badge">{when}</span>}</div>
-            : <div className="hint">{tx('まだ かいさいが ないよ', '開催が登録されていません')}</div>}
+            ? <>{formatDateShort(ev.event_date)}　{ev.place}　{ev.course_name} {when && <span className="badge">{when}</span>}</>
+            : tx('まだ かいさいが ないよ', '開催が登録されていません')}
         </div>
         <div className="row" style={{ gap: 10, flex: 'none' }}>
-          <Link to="/admin" aria-label="管理" style={{ width: 44, height: 44, borderRadius: 22, background: '#fff', border: '2px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--navy)' }}>
+          <Link to="/admin" aria-label="管理" style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--card)', border: '2px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue)' }}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
           </Link>
-          <button type="button" className="row" style={{ background: 'none', border: 0, padding: 0 }} onClick={() => api.signOut()} aria-label="ログアウト">
+          <button type="button" className="row" style={{ background: 'none', border: 0, padding: 0 }} onClick={() => { setNewName(me?.name || ''); setProfile(true); }} aria-label="じぶんの なまえ">
             <Avatar name={me?.name} />
           </button>
         </div>
       </div>
       <div className="grid2 home-tiles">
-        <Link className="tile red" to="/input" aria-label="タイムをいれる"><Icon k="time" size={84} /><small>タイムを いれる</small></Link>
+        <Link className="tile" to="/input" aria-label="タイム"><Icon k="time" size={84} /><small>タイム</small></Link>
         <Link className="tile blue" to="/display" aria-label="モニター"><Icon k="monitor" size={84} /><small>モニター</small></Link>
         <Link className="tile" to="/machines" aria-label="マシン"><Icon k="car" size={84} /><small>マシン</small></Link>
-        <Link className="tile" to="/schedule" aria-label="いつやるの"><Icon k="cal" size={84} /><small>いつ やるの？</small></Link>
+        <Link className="tile" to="/machines/new" aria-label="マシンを増やす"><Icon k="plus" size={84} /><small>マシンを 増やす</small></Link>
+        <Link className="tile" to="/course" aria-label="コース"><Icon k="course" size={84} /><small>コース</small></Link>
         <Link className="tile" to="/rules" aria-label="ルール"><Icon k="flag" size={84} /><small>ルール</small></Link>
-        <Link className="tile" to="/machines/new" aria-label="マシンをふやす"><Icon k="plus" size={84} /><small>マシンを ふやす</small></Link>
       </div>
-    </>
+      {profile && (
+        <Dialog onClose={() => setProfile(false)} label="じぶんの なまえ">
+          <h2 className="label" style={{ fontSize: 22 }}>{me?.name}</h2>
+          <div className="col">
+            <label className="label" htmlFor="rn">なまえを かえる</label>
+            <input id="rn" className="field" value={newName} maxLength={12} onChange={(e) => setNewName(e.target.value)} />
+            <p className="hint">まえの きろくの なまえも いっしょに かわるよ。</p>
+            <button type="button" className="btn blue" disabled={busy || !newName.trim() || newName.trim() === me?.name} onClick={rename}>なまえを かえる</button>
+          </div>
+          <button type="button" className="btn out" disabled={busy} onClick={hideMe}>なまえを こうほから けす</button>
+          <button type="button" className="btn line" disabled={busy} onClick={async () => { await api.signOut(); nav('/login', { replace: true }); }}>ログアウト</button>
+          <button type="button" className="btn gray" onClick={() => setProfile(false)}>とじる</button>
+        </Dialog>
+      )}
+      {toast}
+    </div>
   );
 }

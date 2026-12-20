@@ -62,7 +62,13 @@ export function createSupabaseBackend() {
       return player;
     },
     async signIn(name, pin) {
-      const email = await emailFor(name);
+      // 名前変更後もログインできるよう、元の名前（login_name）からIDを作る
+      let loginName = name;
+      try {
+        const { data } = await sb.from('players').select('name, login_name').eq('name', name.trim()).maybeSingle();
+        if (data?.login_name) loginName = data.login_name;
+      } catch { /* login_name 列がまだ無い場合は名前そのまま */ }
+      const email = await emailFor(loginName);
       const { error } = await sb.auth.signInWithPassword({ email, password: passwordFor(pin) });
       if (error) throw new Error('なまえか ばんごうが ちがうよ');
       return myPlayer();
@@ -90,6 +96,28 @@ export function createSupabaseBackend() {
     },
     async voidAttempt(id, voided) {
       unwrap(await sb.from('attempts').update({ voided }).eq('id', id));
+    },
+    // 名前変更・候補から消す。supabase/add_name_management.sql の実行が必要。
+    async renamePlayer(id, name) {
+      const { data: cur, error: e0 } = await sb.from('players').select('name, login_name').eq('id', id).maybeSingle();
+      if (e0) throw new Error('名前変更の準備ができていません。supabase/add_name_management.sql を実行してください');
+      const patch = { name: name.trim() };
+      if (cur && !cur.login_name) patch.login_name = cur.name;
+      const { data, error } = await sb.from('players').update(patch).eq('id', id).select().single();
+      if (error) {
+        if (/duplicate|unique/i.test(error.message)) throw new Error('この なまえは もう つかわれています');
+        if (/login_name|hidden|column/i.test(error.message)) throw new Error('名前変更の準備ができていません。supabase/add_name_management.sql を実行してください');
+        throw error;
+      }
+      return data;
+    },
+    async setPlayerHidden(id, hidden) {
+      const { data, error } = await sb.from('players').update({ hidden: !!hidden }).eq('id', id).select().single();
+      if (error) {
+        if (/hidden|column/i.test(error.message)) throw new Error('名前を消す準備ができていません。supabase/add_name_management.sql を実行してください');
+        throw error;
+      }
+      return data;
     },
     async createGuest(name) {
       const { data: { user } } = await sb.auth.getUser();

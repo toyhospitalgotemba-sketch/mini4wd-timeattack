@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { Avatar, PinPad } from '../components/ui.jsx';
+import { MAIN_LOGO, HOSPITAL_LOGO } from '../lib/logoImage.js';
 
 export default function Login() {
   const { players, api, isDemo } = useApp();
@@ -10,7 +11,7 @@ export default function Login() {
   const [who, setWho] = useState(null);
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const list = players.filter((p) => !p.is_guest);
+  const list = players.filter((p) => !p.is_guest && !p.hidden);
 
   const submit = async (pin) => {
     setBusy(true); setErr('');
@@ -19,15 +20,13 @@ export default function Login() {
     finally { setBusy(false); }
   };
   return (
-    <div className="auth">
-      <div className="col" style={{ gap: 2, textAlign: 'center' }}>
-        <h1 className="title">ログイン</h1>
-        <p className="hint">じぶんの なまえを えらんで、4けたの ばんごう</p>
-      </div>
+    <div className="auth login-page">
+      <img className="main-logo" src={MAIN_LOGO} alt="ミニ四駆とコースのロゴ" />
+      <p className="hint" style={{ textAlign: 'center' }}>じぶんの なまえを えらんで、4けたの ばんごう</p>
       <div className="grid3">
         {list.map((p) => (
           <button key={p.id} type="button" onClick={() => { setWho(p); setErr(''); }}
-            style={{ height: 84, borderRadius: 18, border: `3px solid ${who?.id === p.id ? '#1e50d2' : '#d6dcf0'}`, background: who?.id === p.id ? '#e6edff' : '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontWeight: 800, fontSize: 17 }}>
+            style={{ height: 84, borderRadius: 12, border: `3px solid ${who?.id === p.id ? 'var(--blue)' : 'var(--line)'}`, background: who?.id === p.id ? '#e6edff' : 'var(--card)', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontWeight: 800, fontSize: 17 }}>
             <Avatar name={p.name} size={36} />{p.name}
           </button>
         ))}
@@ -38,9 +37,13 @@ export default function Login() {
           <PinPad key={who.id} onComplete={submit} error={err} disabled={busy} />
         </div>
       )}
-      {isDemo && <p className="hint">デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
-      <p className="hint" style={{ textAlign: 'center' }}>はじめての人は <Link to="/signup" style={{ color: '#1e50d2', fontWeight: 800 }}>あたらしく とうろく</Link></p>
-      <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: '#1e50d2', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
+      {isDemo && <p className="hint" style={{ textAlign: 'center' }}>デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
+      <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
+      <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: 'var(--blue)', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
+      <div className="powered-by">
+        <span>Powered by 御殿場おもちゃ病院</span>
+        <img src={HOSPITAL_LOGO} alt="" width="28" height="28" />
+      </div>
     </div>
   );
 }

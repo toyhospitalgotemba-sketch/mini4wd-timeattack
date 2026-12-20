@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { rankEvent, seasonStandings, machineStats, pointsForRank, diffRanking } from '../src/lib/scoring.js';
+import { rankEvent, seasonStandings, machineStats, pointsForRank, diffRanking, seasonChampions } from '../src/lib/scoring.js';
 import { digitsToDisplay, digitsToMs, formatTime, parseTimeText, daysUntil, formatDateShort } from '../src/lib/format.js';
 
 let n = 0;
@@ -76,4 +76,20 @@ test('format helpers', () => {
   assert.equal(parseTimeText('abc'), null);
   assert.equal(daysUntil('2026-12-20', new Date(2026, 11, 18, 21, 0)), 2);
   assert.equal(formatDateShort('2026-12-20'), '12/20（日）');
+});
+
+test('seasonChampions: champion per year, newest first', () => {
+  const events = [
+    { id: 'y25a', event_date: '2025-05-10' }, { id: 'y25b', event_date: '2025-06-10' },
+    { id: 'y26a', event_date: '2026-05-10' }, { id: 'y26b', event_date: '2026-12-10' },
+  ];
+  const att = [
+    at('y25a', 'A', 7000), at('y25a', 'B', 7100), at('y25b', 'A', 7000), at('y25b', 'B', 7100),
+    at('y26a', 'B', 7000), at('y26a', 'A', 7100),
+    // y26b は結果なし -> その年は y26a だけで決まる
+  ];
+  assert.deepEqual(seasonChampions(events, att), [
+    { year: 2026, playerId: 'B', total: 25 },
+    { year: 2025, playerId: 'A', total: 50 },
+  ]);
 });

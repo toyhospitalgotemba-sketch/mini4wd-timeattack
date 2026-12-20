@@ -6,7 +6,7 @@ import { useTracks } from '../lib/useTracks.js';
 import { formatDateShort, formatTime } from '../lib/format.js';
 
 export default function Admin() {
-  const { events, attempts, byPlayer, byMachine, liveEvent, api, isDemo } = useApp();
+  const { events, attempts, players, byPlayer, byMachine, liveEvent, api, isDemo } = useApp();
   const [toast, say] = useToast();
   const [evId, setEvId] = useState(liveEvent?.id || '');
   const [tracks, reloadTracks] = useTracks();
@@ -28,11 +28,25 @@ export default function Admin() {
   const sorted = [...events].sort((a, b) => (a.event_date < b.event_date ? 1 : -1));
   const list = attempts.filter((a) => a.event_id === evId).sort((a, b) => (a.created_at < b.created_at ? 1 : -1));
   const ev = events.find((e) => e.id === evId);
+  const renamePlayer = async (pl) => {
+    const name = window.prompt(`「${pl.name}」の あたらしい なまえ（まえの きろくの なまえも かわります）`, pl.name);
+    if (!name || !name.trim() || name.trim() === pl.name) return;
+    try { await api.act((b) => b.renamePlayer(pl.id, name.trim())); say('なまえを かえました'); }
+    catch (e) { say(e.message); }
+  };
+  const toggleHidden = async (pl) => {
+    const msg = pl.hidden
+      ? `「${pl.name}」を なまえの こうほに もどしますか？`
+      : `「${pl.name}」を なまえの こうほから けしますか？\nまえの きろくの なまえと タイムは のこります。`;
+    if (!window.confirm(msg)) return;
+    try { await api.act((b) => b.setPlayerHidden(pl.id, !pl.hidden)); say(pl.hidden ? 'こうほに もどしました' : 'こうほから けしました'); }
+    catch (e) { say(e.message); }
+  };
   const toggle = async (a) => { await api.act((b) => b.voidAttempt(a.id, !a.voided)); say(a.voided ? '元に戻しました' : '取り消しました'); };
   return (
     <>
       <PageHead title="管理" back="/" />
-      <Link className="btn big" to="/events/new">＋ 開催日を追加</Link>
+      <Link className="btn blue big" to="/events/new">＋ 開催日を追加</Link>
       <div className="col" style={{ gap: 8 }}>
         <div className="label" style={{ fontSize: 15 }}>開催の一覧（なおすときは「編集」）</div>
         {sorted.map((e) => (
@@ -45,6 +59,21 @@ export default function Admin() {
           </div>
         ))}
         {!sorted.length && <p className="hint">まだ 開催が ありません</p>}
+      </div>
+      <div className="col" style={{ gap: 8 }}>
+        <div className="label" style={{ fontSize: 15 }}>名前（変更・候補から消す）</div>
+        {players.map((pl) => (
+          <div key={pl.id} className="card row between" style={{ padding: 10, flexDirection: 'row', opacity: pl.hidden ? 0.55 : 1 }}>
+            <div style={{ fontWeight: 800, fontSize: 16, minWidth: 0 }}>
+              {pl.name}{pl.is_guest && <span className="hint">（ゲスト）</span>}{pl.hidden && <span className="hint">（候補から消えている）</span>}
+            </div>
+            <div className="row" style={{ gap: 8, flex: 'none' }}>
+              <button type="button" className="btn line sm" onClick={() => renamePlayer(pl)}>名前を変える</button>
+              <button type="button" className={'btn sm ' + (pl.hidden ? 'blue' : 'out')} onClick={() => toggleHidden(pl)}>{pl.hidden ? '候補に戻す' : '候補から消す'}</button>
+            </div>
+          </div>
+        ))}
+        {!players.length && <p className="hint">まだ 名前が ありません</p>}
       </div>
       <div className="col" style={{ gap: 8 }}>
         <div className="label" style={{ fontSize: 15 }}>音楽（大型モニターで流れます）　{tracks.length}曲</div>
@@ -88,7 +117,7 @@ export default function Admin() {
         <div className="grid3">
           <Link className="btn line sm" to="/display?mode=podium" target="_blank">表彰台</Link>
           <Link className="btn line sm" to="/display?mode=list" target="_blank">全員</Link>
-          <Link className="btn line sm" to="/display?mode=points" target="_blank">年間</Link>
+          <Link className="btn line sm" to="/display?mode=points" target="_blank">シリーズ</Link>
         </div>
         <Link className="btn blue sm" to="/display?mode=auto" target="_blank">自動で切り替える</Link>
       </div>

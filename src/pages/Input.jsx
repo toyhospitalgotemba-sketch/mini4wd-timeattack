@@ -24,7 +24,7 @@ export default function Input() {
   const [busy, setBusy] = useState(false);
 
   const visible = [me.id, ...recent.filter((id) => id !== me.id && byPlayer[id])];
-  const pool = players.filter((p) => !visible.includes(p.id));
+  const pool = players.filter((p) => !visible.includes(p.id) && !p.hidden);
   const myMachines = useMemo(() => machines.filter((m) => m.owner_id === who), [machines, who]);
 
   // 選んだ人のマシンを自動で決める（この開催で最後に使った → 前回使った → 最初の1台）
@@ -54,7 +54,7 @@ export default function Input() {
       const ms = out ? null : digitsToMs(buf);
       await api.act((b) => b.addAttempt({ eventId: ev.id, playerId: who, machineId, timeMs: ms, courseOut: out, enteredBy: me.id }));
       if (machineId) ls.set('m4wd-machine-' + who, machineId);
-      say(`${byPlayer[who].name} の ${out ? 'コースアウト' : 'タイム'}を きろくしたよ！`);
+      say(out ? `${byPlayer[who].name} は コースアウト。走った回数がふえたよ！` : `${byPlayer[who].name} の タイムを きろくしたよ！`);
       setBuf(''); setConfirm(null); setWho(me.id);
     } catch (e) { say('きろくできなかった: ' + e.message); }
     finally { setBusy(false); }
@@ -76,15 +76,15 @@ export default function Input() {
     } catch (e) { say(e.message); }
   };
 
-  if (!ev) return <><h1 className="title">タイムをいれよう</h1><p className="hint">かいさいが まだ ないよ。おとなに かいさいを つくってもらってね。</p></>;
+  if (!ev) return <><h1 className="title">タイム</h1><p className="hint">かいさいが まだ ないよ。おとなに かいさいを つくってもらってね。</p></>;
   const runs = runsInEvent(attempts, ev.id, who);
   const whoName = byPlayer[who]?.name;
 
   return (
-    <>
-      <div className="row between" style={{ alignItems: 'flex-start' }}>
+    <div className="input-page">
+      <div className="row between" style={{ alignItems: 'flex-start', paddingRight: 52 }}>
         <div className="col" style={{ gap: 2 }}>
-          <h1 className="title">{tx('タイムをいれよう', 'タイム入力')}</h1>
+          <h1 className="title">タイム</h1>
           <div className="hint">{formatDateShort(ev.event_date)}　{ev.course_name || tx('コース みてい', 'コース未定')}</div>
         </div>
         <span className="badge dark" style={{ textAlign: 'center', lineHeight: 1.2, padding: '6px 12px', fontSize: 14 }}>ログイン中<br />{me.name}</span>
@@ -114,21 +114,19 @@ export default function Input() {
       </div>
 
       <div className="timebox">
-        <div className="hint">タイム</div>
         <div className="num" aria-live="polite">{digitsToDisplay(buf)}<small>びょう</small></div>
       </div>
 
-      <div className="keypad">
+      <button type="button" className="btn blue big record-btn" disabled={busy || !buf} onClick={() => request('time')}>きろくする</button>
+
+      <div className="keypad input-keypad">
         {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => <button key={d} type="button" className="key" onClick={() => press(d)}>{d}</button>)}
         <button type="button" className="key g" aria-label="ぜんぶけす" onClick={() => setBuf('')}>C</button>
         <button type="button" className="key" onClick={() => press('0')}>0</button>
         <button type="button" className="key g" aria-label="ひとつけす" onClick={() => setBuf((b) => b.slice(0, -1))}>⌫</button>
       </div>
 
-      <div className="input-actions">
-        <button type="button" className="btn out big" style={{ fontSize: 20 }} disabled={busy || !ev} onClick={() => request('out')}>コース<br />アウト</button>
-        <button type="button" className="btn big" disabled={busy || !buf} onClick={() => request('time')}>きろくする！</button>
-      </div>
+      <button type="button" className="btn out big courseout-btn" disabled={busy || !ev} onClick={() => request('out')}>⚠ コースアウト</button>
       <ModeToggle />
 
       {sheet && (
@@ -144,7 +142,7 @@ export default function Input() {
           ) : (
             <div className="row">
               <input className="field" autoFocus aria-label="あたらしい なまえ" value={newName} maxLength={12} onChange={(e) => setNewName(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && addGuest()} />
-              <button type="button" className="btn" onClick={addGuest}>とうろく</button>
+              <button type="button" className="btn blue" onClick={addGuest}>とうろく</button>
             </div>
           )}
         </Dialog>
@@ -157,11 +155,11 @@ export default function Input() {
           <div style={{ fontSize: 40, fontWeight: 800, textAlign: 'center' }}>{confirm === 'out' ? 'コースアウト' : digitsToDisplay(buf) + ' びょう'}</div>
           <div className="grid2">
             <button type="button" className="btn line" onClick={() => setConfirm(null)}>やめる</button>
-            <button type="button" className="btn" disabled={busy} onClick={() => record(confirm)}>いれる</button>
+            <button type="button" className="btn blue" disabled={busy} onClick={() => record(confirm)}>いれる</button>
           </div>
         </Dialog>
       )}
       {toast}
-    </>
+    </div>
   );
 }

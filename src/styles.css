@@ -253,3 +253,74 @@ html[data-theme="light"] .course-note { color: #4a5578; }
 .course-length { font-size: 36px; font-weight: 800; color: var(--red); }
 button.course-open { border: 0; cursor: pointer; font-family: inherit; }
 a.course-note { text-decoration: underline; }
+
+/* ───── 確定仕様: 直線基調・白＋青メイン・赤は注意だけ ───── */
+:root { --bg: #ffffff; --blue: #0057b8; --red: #d92b2b; }
+html[data-theme="dark"] { --bg: #0b1226; --blue: #4f86ff; --red: #ff5a5a; }
+.btn { background: var(--blue); color: #fff; border-radius: 10px; }
+.btn.big { border-radius: 10px; }
+.btn.line, .btn.dash { background: var(--card); color: var(--blue); }
+.btn.out { background: var(--card); border-color: var(--red); color: var(--red); }
+.btn.gray { background: #e8edf7; color: var(--navy); }
+html[data-theme="dark"] .btn.gray { background: #22336b; color: var(--ink); }
+.badge { background: var(--blue); color: #fff; }
+.badge.dark { background: var(--navy); }
+.card, .tile, .menu, .stat, .timebox, .field, .dialog, .photo { border-radius: 10px; }
+.chip { border-radius: 10px; }
+.chip.m.sel { background: var(--blue); border-color: var(--blue); color: #fff; }
+.key { border-radius: 8px; border: 1px solid var(--line); }
+.seg { border-radius: 10px; }
+.back { border-radius: 10px; }
+.theme-toggle { width: 44px; height: 44px; min-height: 44px; padding: 0; border-radius: 10px; font-size: 20px; }
+.d-live { background: var(--blue); color: #fff; }
+.d-ctrl button.on, .d-music button.on { background: var(--blue); color: #fff; }
+.course-open { background: var(--blue); border-radius: 10px; }
+.course-length { color: var(--blue); }
+.course-frame { border-radius: 10px; }
+.nav::before { height: 6px; background-size: 12px 12px; }
+.d-head::after { height: 8px; background-size: 16px 16px; }
+.home-tiles .tile::before { display: none; }
+.home-tiles .tile { border-radius: 12px; min-height: 0; color: var(--blue); }
+.home-tiles .tile.red { background: var(--card); border-color: var(--line); color: var(--blue); }
+.home-tiles .tile.red small { color: var(--ink, var(--navy)); }
+.home-tiles .tile.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+/* 下タブ: スマホはアイコンだけ、大画面はアイコン＋言葉。モニターは青 */
+.nav a { font-size: 13px; }
+.nav .nav-label { display: none; }
+@media (min-width: 768px) { .nav .nav-label { display: block; } .nav-in { max-width: 720px; } }
+.nav a.nav-monitor { background: var(--blue); color: #fff; border-radius: 10px; }
+.nav a.nav-monitor.on { background: #003d80; color: #fff; box-shadow: inset 0 0 0 2px #fff; }
+/* トップ/ログイン */
+.login-page { gap: 12px; }
+.main-logo { width: min(78vw, 340px); max-height: 42dvh; object-fit: contain; margin: 0 auto; display: block; border-radius: 10px; }
+html[data-theme="dark"] .main-logo { background: #fff; padding: 8px; }
+.powered-by { display: flex; align-items: center; justify-content: center; gap: 8px; color: #8a93ad; font-size: 12px; font-weight: 600; margin-top: 4px; }
+.powered-by img { width: 28px; height: 28px; object-fit: contain; border-radius: 4px; opacity: .85; }
+/* ホーム: スクロールなしで収める */
+.home-page { flex: 1; display: flex; flex-direction: column; gap: 12px; min-height: 0; height: calc(100dvh - 124px - 32px); }
+.home-tiles { flex: 1; min-height: 0; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+.home-tiles .tile svg { width: clamp(40px, 13dvh, 84px); height: auto; }
+.home-tiles .tile small { font-size: clamp(14px, 2.4dvh, 18px); }
+/* タイム: スクロールなしで収める（きろくする=上、コースアウト=一番下） */
+.input-page { flex: 1; display: flex; flex-direction: column; gap: 10px; min-height: 0; height: calc(100dvh - 124px - 32px); }
+.input-page .timebox { min-height: 0; padding: 4px; }
+.input-page .timebox .num { font-size: clamp(38px, 8dvh, 56px); }
+.input-page .record-btn { min-height: 56px; flex: none; }
+.input-page .courseout-btn { min-height: 56px; flex: none; }
+.input-keypad { flex: 1; min-height: 0; grid-template-rows: repeat(4, minmax(40px, 1fr)); }
+.input-keypad .key { height: auto; min-height: 40px; font-size: clamp(22px, 4.5dvh, 30px); }
+.input-page .chip { min-height: 42px; font-size: 17px; padding: 0 14px; }
+.input-page .label { font-size: 15px; }
+/* コース（スマホ） */
+.course-phone-frame { background: #fff; border: 3px solid var(--blue); border-radius: 10px; overflow: hidden; aspect-ratio: 4 / 3; }
+.course-phone-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.course-phone-frame iframe { width: 100%; height: 100%; border: 0; display: block; min-height: 60dvh; }
+/* シリーズ／歴代チャンピオン */
+.year-btn { width: 48px; height: 48px; border-radius: 10px; border: 0; background: var(--blue); color: #fff; font-size: 32px; font-weight: 800; line-height: 1; cursor: pointer; }
+.champions-bar { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 14px 20px; border-radius: 10px; background: var(--navy2); font-size: 24px; font-weight: 800; }
+html[data-theme="light"] .champions-bar { background: #e6edff; }
+.champions-label { color: var(--yellow); white-space: nowrap; }
+html[data-theme="light"] .champions-label { color: var(--blue); }
+.champion-chip { background: rgba(255,255,255,.12); border-radius: 999px; padding: 6px 18px; white-space: nowrap; }
+html[data-theme="light"] .champion-chip { background: #fff; }
+.champion-chip.now { outline: 3px solid var(--yellow); }

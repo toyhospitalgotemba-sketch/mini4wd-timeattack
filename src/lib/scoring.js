@@ -89,6 +89,18 @@ export function seasonStandings(events, attempts, year, bestN = BEST_N) {
 }
 
 /**
+ * 歴代シリーズチャンピオン（年度ごと）。結果のある年だけ、新しい年から。
+ * 戻り値: [{ year, playerId, total }]
+ */
+export function seasonChampions(events, attempts) {
+  const years = [...new Set(events.filter((e) => eventHasResults(attempts, e.id)).map(yearOf))].sort((a, b) => b - a);
+  return years.map((year) => {
+    const top = seasonStandings(events, attempts, year).rows[0];
+    return top ? { year, playerId: top.playerId, total: top.total } : null;
+  }).filter(Boolean);
+}
+
+/**
  * マシンの成績。
  * runs: 走った回数（コースアウトも含む） / appearances: 出場回数（走行会の数）
  * bestRank: ベストリザルト（その人のベスト記録に使ったマシンとしての最高順位）

@@ -110,7 +110,7 @@ export function createLocalBackend() {
     },
     async signIn(name, pin) {
       load();
-      const p = db.players.find((x) => x.name === name.trim());
+      const p = db.players.find((x) => x.name === name.trim()) || db.players.find((x) => x.login_name === name.trim());
       if (!p || db.pins[p.id] !== pin) throw new Error('なまえか ばんごうが ちがうよ');
       localStorage.setItem(SESSION, p.id); listeners.forEach((cb) => cb());
       return p;
@@ -125,6 +125,22 @@ export function createLocalBackend() {
       db.attempts.push(a); save(); return a;
     },
     async voidAttempt(id, voided) { load(); const a = find(db.attempts, id); if (a) a.voided = voided; save(); },
+    // 名前変更: 過去の記録は player_id でつながっているので、そのまま新しい名前で表示される。
+    // login_name に元の名前を残し、ログイン（名前から作るID）が変わらないようにする。
+    async renamePlayer(id, name) {
+      load(); name = name.trim();
+      const p = find(db.players, id);
+      if (!p) throw new Error('その人が みつからないよ');
+      if (db.players.some((x) => x.id !== id && x.name === name)) throw new Error('この なまえは もう つかわれています');
+      if (!p.login_name) p.login_name = p.name;
+      p.name = name; save(); return p;
+    },
+    // 候補から消す（過去の記録の名前・タイムは残る）
+    async setPlayerHidden(id, hidden) {
+      load(); const p = find(db.players, id);
+      if (!p) throw new Error('その人が みつからないよ');
+      p.hidden = !!hidden; save(); return p;
+    },
     async createGuest(name) {
       load(); name = name.trim();
       if (db.players.some((p) => p.name === name)) throw new Error('この なまえは もう います');

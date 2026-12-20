@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { Photo, PageHead } from '../components/ui.jsx';
 import { daysUntil, formatDateShort, parseDate, todayStr } from '../lib/format.js';
@@ -26,7 +26,8 @@ export function EventCard({ ev, extra }) {
 }
 
 export default function Schedule() {
-  const { events, attempts, byPlayer, mode, tx } = useApp();
+  const { events, attempts, byPlayer, tx } = useApp();
+  const nav = useNavigate();
   const [tab, setTab] = useState('up');
   const today = todayStr();
   const sorted = [...events].sort((a, b) => (a.event_date < b.event_date ? -1 : 1));
@@ -35,7 +36,7 @@ export default function Schedule() {
   const list = tab === 'up' ? upcoming : past;
   return (
     <>
-      <PageHead title={tx('かいさい スケジュール', '開催スケジュール')} />
+      <PageHead title="スケジュール" />
       <div className="seg">
         <button type="button" className={tab === 'up' ? 'sel' : ''} onClick={() => setTab('up')}>{tx('これから', '今後')}</button>
         <button type="button" className={tab === 'past' ? 'sel' : ''} onClick={() => setTab('past')}>{tx('これまで', '過去')}</button>
@@ -47,7 +48,7 @@ export default function Schedule() {
         })}
         {!list.length && <p className="hint">{tab === 'up' ? tx('よていは まだ ないよ', '予定はまだありません') : tx('まだ ないよ', 'まだありません')}</p>}
       </div>
-      {mode === 'adult' && <Link to="/events/new" className="btn dash">＋ 開催日を追加</Link>}
+      <button type="button" className="btn dash" onClick={() => { if (window.confirm('主催者として追加しますか？')) nav('/events/new'); }}>＋ 開催日を追加</button>
     </>
   );
 }
