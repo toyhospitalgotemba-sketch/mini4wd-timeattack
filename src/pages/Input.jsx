@@ -125,7 +125,7 @@ export default function Input() {
         <button type="button" className="key g" aria-label="ひとつけす" onClick={() => setBuf((b) => b.slice(0, -1))}>⌫</button>
       </div>
 
-      <div style={{ display: 'grid', gridTemplateColumns: '1fr 2fr', gap: 10 }}>
+      <div className="input-actions">
         <button type="button" className="btn out big" style={{ fontSize: 20 }} disabled={busy || !ev} onClick={() => request('out')}>コース<br />アウト</button>
         <button type="button" className="btn big" disabled={busy || !buf} onClick={() => request('time')}>きろくする！</button>
       </div>

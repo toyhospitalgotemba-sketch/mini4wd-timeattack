@@ -77,6 +77,20 @@ export function PinPad({ onComplete, error, disabled }) {
 /** こども／おとな の切りかえ。おとなに切りかえるときは4けたPIN */
 export function ModeToggle() { return null; }
 
+/** ライト／ダーク切りかえ（全画面共通、選択を保持） */
+export function ThemeToggle({ className = '' }) {
+  const [theme, setTheme] = useState(() => localStorage.getItem('m4wd-theme') || 'light');
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem('m4wd-theme', theme);
+  }, [theme]);
+  const dark = theme === 'dark';
+  return (
+    <button type="button" className={'theme-toggle ' + className} aria-label={dark ? 'ライトモードにする' : 'ダークモードにする'}
+      onClick={() => setTheme(dark ? 'light' : 'dark')}>{dark ? '☀ ライト' : '☾ ダーク'}</button>
+  );
+}
+
 /** 写真をえらぶ／とる（小さくして返す） */
 export function PhotoPicker({ value, onChange, label = 'しゃしんを とる', wide }) {
   const ref = useRef(null);

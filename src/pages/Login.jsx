@@ -19,8 +19,8 @@ export default function Login() {
     finally { setBusy(false); }
   };
   return (
-    <>
-      <div className="col" style={{ gap: 2 }}>
+    <div className="auth">
+      <div className="col" style={{ gap: 2, textAlign: 'center' }}>
         <h1 className="title">ログイン</h1>
         <p className="hint">じぶんの なまえを えらんで、4けたの ばんごう</p>
       </div>
@@ -41,6 +41,6 @@ export default function Login() {
       {isDemo && <p className="hint">デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
       <p className="hint" style={{ textAlign: 'center' }}>はじめての人は <Link to="/signup" style={{ color: '#1e50d2', fontWeight: 800 }}>あたらしく とうろく</Link></p>
       <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: '#1e50d2', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
-    </>
+    </div>
   );
 }

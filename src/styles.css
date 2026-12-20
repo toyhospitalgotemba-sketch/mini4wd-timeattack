@@ -171,3 +171,43 @@ textarea.field { height: 90px; padding: 10px 14px; font-size: 17px; font-weight:
 .p-row .tot { width: 120px; text-align: right; font-size: 40px; font-weight: 800; color: var(--yellow); }
 .empty { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 40px; color: #c4cff0; }
 @media (prefers-reduced-motion: reduce) { * { animation-duration: .01ms !important; } }
+
+/* ───── テーマ・改善 ───── */
+:root { --ink: #0f1b3d; --card: #fff; }
+html[data-theme="dark"] { --bg: #0b1226; --ink: #eef2ff; --card: #16224a; --line: #2a3a6b; --muted: #aab6dd; }
+html[data-theme="dark"] body { color: var(--ink); }
+html[data-theme="dark"] .card, html[data-theme="dark"] .tile, html[data-theme="dark"] .menu,
+html[data-theme="dark"] .stat, html[data-theme="dark"] .timebox, html[data-theme="dark"] .key,
+html[data-theme="dark"] .field, html[data-theme="dark"] .dialog, html[data-theme="dark"] .nav,
+html[data-theme="dark"] .back, html[data-theme="dark"] .chip, html[data-theme="dark"] .seg,
+html[data-theme="dark"] .seg button { background: var(--card); color: var(--ink); }
+html[data-theme="dark"] .btn.line, html[data-theme="dark"] .btn.out, html[data-theme="dark"] .btn.dash { background: var(--card); }
+html[data-theme="dark"] .key.g, html[data-theme="dark"] .btn.gray, html[data-theme="dark"] .photo { background: #22336b; }
+html[data-theme="dark"] .pin i { background: #2a3a6b; } html[data-theme="dark"] .pin i.on { background: var(--yellow); }
+.theme-toggle { min-height: 40px; padding: 0 14px; border-radius: 999px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font-size: 15px; font-weight: 800; }
+.theme-fixed { position: fixed; top: 12px; right: max(12px, calc(50vw - 228px)); z-index: 30; }
+.theme-display { position: fixed; top: 12px; right: 12px; z-index: 11; }
+.d-back { position: fixed; top: 12px; left: 12px; z-index: 11; min-height: 40px; padding: 8px 16px; border-radius: 999px; background: #fff; color: var(--navy); font-size: 16px; font-weight: 800; text-decoration: none; }
+.auth { margin: auto 0; width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.app { padding-bottom: 124px; }
+.input-actions { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; position: sticky; bottom: 86px; background: var(--bg); padding: 8px 0; z-index: 5; }
+.key { height: 54px; } .timebox { min-height: 80px; } .timebox .num { font-size: 50px; }
+/* 表彰台バランス: 4位以下を大きく */
+.pcol { width: 300px; } .pcol .ph { width: 100%; height: 100%; }
+.side { gap: 16px; } .side h2 { font-size: 38px; }
+.d-row { height: 98px; } .d-row .rk { font-size: 48px; width: 56px; }
+.d-row .ph { width: 72px; height: 72px; } .d-row .nm { font-size: 38px; } .d-row .tm { font-size: 44px; }
+.course-card { height: 156px; } .course-card .cimg { height: 128px; }
+/* 表彰モード */
+.award-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 28px 48px 36px; gap: 18px; min-height: 0; }
+.award-title { font-size: 64px; font-weight: 800; color: var(--yellow); }
+.award-row { width: 100%; }
+.award-banner { font-size: 44px; height: 84px; border-radius: 42px; }
+/* ライトテーマの大型モニター */
+html[data-theme="light"] .stage { background: #eef2ff; color: var(--navy); }
+html[data-theme="light"] .d-head { background: #dbe4ff; }
+html[data-theme="light"] .d-sub, html[data-theme="light"] .pcol .mn { color: #4a5578; }
+html[data-theme="light"] .side { background: #fff; }
+html[data-theme="light"] .d-row, html[data-theme="light"] .l-row, html[data-theme="light"] .p-row, html[data-theme="light"] .course-card { background: #e6edff; }
+html[data-theme="light"] .d-row .rk, html[data-theme="light"] .empty { color: #4a5578; }
+html[data-theme="light"] .pcol .ph, html[data-theme="light"] .d-row .ph, html[data-theme="light"] .course-card .cimg { background: #c9d6ff; color: #4a5578; }

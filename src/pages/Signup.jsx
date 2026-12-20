@@ -36,7 +36,7 @@ export default function Signup() {
   };
 
   return (
-    <>
+    <div className="auth">
       <PageHead title="はじめての とうろく" back="/login" />
       {err && <div className="err">{err}</div>}
       {step === 1 && (
@@ -66,6 +66,6 @@ export default function Signup() {
         </>
       )}
       <p className="hint" style={{ textAlign: 'center' }}>もう とうろくずみ？ <Link to="/login" style={{ color: '#1e50d2', fontWeight: 800 }}>ログイン</Link></p>
-    </>
+    </div>
   );
 }

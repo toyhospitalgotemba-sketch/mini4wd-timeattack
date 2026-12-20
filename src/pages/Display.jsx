@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useApp } from '../store.jsx';
+import { ThemeToggle } from '../components/ui.jsx';
 import { QrImage } from './EventDetail.jsx';
 import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonStandings } from '../lib/scoring.js';
@@ -73,6 +74,9 @@ export default function Display() {
   const goRef = useRef(() => {});
   const touch = useRef(null);
   const [active, setActive] = useState(true);
+  const [award, setAward] = useState(null); // null | 3 | 2 | 1 | 'done'
+  const [isFull, setIsFull] = useState(false);
+  useEffect(() => { const h = () => setIsFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', h); return () => document.removeEventListener('fullscreenchange', h); }, []);
   const idle = useRef(null);
   const wake = () => { setActive(true); clearTimeout(idle.current); idle.current = setTimeout(() => setActive(false), 4000); };
   useEffect(() => { wake(); return () => clearTimeout(idle.current); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -125,6 +129,13 @@ export default function Display() {
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
   }, []);
 
+  useEffect(() => {
+    if (award === null || award === 'done') return;
+    celebrate(award);
+    const t = setTimeout(() => setAward(award === 3 ? 2 : award === 2 ? 1 : 'done'), 3000);
+    return () => clearTimeout(t);
+  }, [award]);
+  useEffect(() => { if (award === 'done') celebrate(1); }, [award]);
   const shown = mode === 'auto' ? (holdPodium ? 'podium' : ['podium', 'list', 'points'][autoIdx]) : holdPodium && mode === 'podium' ? 'podium' : mode;
   const go = (dir) => { const i = VIEWS.indexOf(shown); setMode(VIEWS[(i + dir + VIEWS.length) % VIEWS.length]); setHoldPodium(false); wake(); };
   goRef.current = go;
@@ -143,7 +154,8 @@ export default function Display() {
   );
 
   let body;
-  if (loading) body = <div className="empty">よみこみちゅう…</div>;
+  if (award !== null) body = <AwardView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} step={award} />;
+  else if (loading) body = <div className="empty">よみこみちゅう…</div>;
   else if (!ev) body = <div className="empty">かいさいが まだ ないよ</div>;
   else if (shown === 'points') body = <PointsView season={season} ev={ev} byPlayer={byPlayer} byMachine={byMachine} machines={machines} attempts={attempts} />;
   else if (!ranking.length) body = <div className="empty">まだ きろくが ないよ。さいしょの タイムを いれよう！</div>;
@@ -157,10 +169,13 @@ export default function Display() {
         {body}
         {banner && shown !== 'podium' && <div style={{ position: 'absolute', left: 48, right: 48, bottom: 28 }}><div className="d-banner">{banner.text}</div></div>}
       </div>
+      {!isFull && <Link to="/input" className="d-back">‹ もどる</Link>}
+      {!isFull && <ThemeToggle className="theme-display" />}
       <button type="button" className="d-arrow l" onClick={() => go(-1)} aria-label="まえの画面">‹</button>
       <button type="button" className="d-arrow r" onClick={() => go(1)} aria-label="つぎの画面">›</button>
       <div className="d-ctrl">
         {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}
+        <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
         <button type="button" onClick={toggleFull}>全画面</button>
       </div>
       <MusicBar />
@@ -176,9 +191,9 @@ function toggleFull() {
 function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
   const slot = (rank) => ranking.find((r) => r.rank === rank);
   const cfg = {
-    1: { ph: [320, 240], nm: 48, tm: 60, h: 300, f: 150 },
-    2: { ph: [260, 195], nm: 40, tm: 48, h: 200, f: 110 },
-    3: { ph: [260, 195], nm: 40, tm: 48, h: 150, f: 90 },
+    1: { ph: [280, 210], nm: 44, tm: 54, h: 240, f: 120 },
+    2: { ph: [230, 172], nm: 38, tm: 44, h: 170, f: 92 },
+    3: { ph: [230, 172], nm: 38, tm: 44, h: 130, f: 76 },
   };
   const renderCol = (rank) => {
     const r = slot(rank);
@@ -187,7 +202,7 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
     const p = byPlayer[r.playerId];
     return (
       <motion.div key={r.playerId} className="pcol" layout layoutId={'pc-' + r.playerId} transition={spring}>
-        <Photo className="ph" url={photoOf(r)} name={p?.name} />
+        <div style={{ width: c.ph[0], height: c.ph[1] }}><Photo className="ph" url={photoOf(r)} name={p?.name} /></div>
         <div className="nm" style={{ fontSize: c.nm }}>{p?.name}</div>
         {byMachine[r.machineId] && <div className="mn">{byMachine[r.machineId].name}</div>}
         <div className="tm" style={{ fontSize: c.tm, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
@@ -199,7 +214,7 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
   return (
     <LayoutGroup>
       <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-        <section className="podium-wrap" style={{ flex: '0 0 1160px', minWidth: 0 }}>
+        <section className="podium-wrap" style={{ flex: '0 0 1080px', minWidth: 0 }}>
           <div style={{ height: 64 }}>
             <AnimatePresence>
               {banner && <motion.div key={banner.id} className="d-banner" initial={{ opacity: 0, y: -30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: [0.96, 1.03, 1] }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5 }}>{banner.text}</motion.div>}
@@ -227,6 +242,42 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
         </aside>
       </div>
     </LayoutGroup>
+  );
+}
+
+function AwardView({ ranking, byPlayer, byMachine, photoOf, step }) {
+  const order = [3, 2, 1];
+  const revealed = step === 'done' ? order : order.slice(0, order.indexOf(step) + 1);
+  const current = step === 'done' ? null : ranking.find((r) => r.rank === step);
+  return (
+    <section className="award-wrap">
+      <h2 className="award-title">{step === 'done' ? '🏆 ひょうしょう 🏆' : `${step}い の はっぴょう！`}</h2>
+      <div className="podium-row award-row">
+        {[2, 1, 3].map((rank) => {
+          const r = ranking.find((x) => x.rank === rank);
+          const show = r && revealed.includes(rank);
+          const h = rank === 1 ? 300 : rank === 2 ? 210 : 160;
+          return (
+            <div key={rank} className="pcol" style={{ width: 360 }}>
+              <AnimatePresence>
+                {show && (
+                  <motion.div key={r.playerId} initial={{ opacity: 0, y: 120, scale: 0.7 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
+                    <div style={{ width: 300, height: 225 }}><Photo className="ph" url={photoOf(r)} name={byPlayer[r.playerId]?.name} /></div>
+                    <div className="nm" style={{ fontSize: rank === 1 ? 56 : 46 }}>{byPlayer[r.playerId]?.name}</div>
+                    {byMachine[r.machineId] && <div className="mn">{byMachine[r.machineId].name}</div>}
+                    <div className="tm" style={{ fontSize: rank === 1 ? 64 : 52, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+              <div className="blk" style={{ height: h, background: MEDAL[rank - 1], fontSize: rank === 1 ? 140 : 100, opacity: show ? 1 : 0.25 }}>{rank}</div>
+            </div>
+          );
+        })}
+      </div>
+      {current && <div className="d-banner award-banner">{current.rank}い　{byPlayer[current.playerId]?.name}　{formatTime(current.timeMs)}</div>}
+      {step === 'done' && <div className="d-banner award-banner">おめでとう！</div>}
+    </section>
   );
 }
 
