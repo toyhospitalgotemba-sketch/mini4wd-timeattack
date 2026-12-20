@@ -335,3 +335,57 @@ html[data-theme="light"] .champion-chip { background: #fff; }
 .app { padding-bottom: 148px; }
 .home-page, .input-page { height: calc(100dvh - 148px - 32px); }
 .input-actions { bottom: 104px; }
+
+/* 表彰台: マシン詳細・全順位一覧 */
+.mdetail { font-size: 20px; line-height: 1.35; color: #c4cff0; text-align: center; max-width: 300px; }
+html[data-theme="light"] .mdetail { color: #4a5578; }
+.side-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding-right: 4px; }
+.side .d-row { height: 76px; flex: none; }
+.side .d-row .rk { font-size: 40px; }
+.side .d-row .ph { width: 58px; height: 58px; }
+.side .d-row .nm { font-size: 32px; line-height: 1.15; }
+.side .d-row .nm small { display: block; font-size: 19px; color: #c4cff0; font-weight: 600; }
+html[data-theme="light"] .side .d-row .nm small { color: #4a5578; }
+.side .d-row .tm { font-size: 38px; }
+
+/* スマホ用モニター（縦長） */
+.display-root.phone .d-head { height: 72px; padding: 0 20px; }
+.display-root.phone .d-head h1 { font-size: 32px; }
+.display-root.phone .d-sub { font-size: 17px; }
+.display-root.phone .d-live { font-size: 16px; padding: 4px 12px; }
+.display-root.phone .empty { font-size: 26px; padding: 24px; text-align: center; }
+.display-root.phone .d-ctrl { flex-wrap: wrap; justify-content: center; max-width: 98vw; bottom: 8px; }
+.display-root.phone .d-ctrl button { height: 40px; font-size: 15px; padding: 0 14px; }
+.display-root.phone .d-music { bottom: 96px; max-width: 70vw; }
+.display-root.phone .d-arrow { display: none; }
+.display-root.phone .award-wrap { padding: 16px 14px 110px; gap: 12px; }
+.display-root.phone .award-title { font-size: 38px; }
+.display-root.phone .award-banner { font-size: 26px; height: 60px; }
+.display-root.phone .pcol .mn { margin-top: -4px; }
+.phone-podium { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 14px 16px 108px; min-height: 0; }
+.phone-banner { height: 46px; font-size: 21px; }
+.phone-podium-row { flex: none; gap: 10px; }
+.phone-pcol { width: 164px; gap: 5px; }
+.mdetail.phone { font-size: 14px; max-width: 164px; }
+.phone-list { flex: 1; display: flex; flex-direction: column; gap: 10px; padding: 18px 16px 108px; min-height: 0; }
+.phone-list.compact { padding: 0; }
+.phone-list h2 { font-size: 28px; font-weight: 800; color: #fff; }
+html[data-theme="light"] .phone-list h2 { color: var(--blue); }
+.phone-list-rows { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.phone-row { min-height: 58px; background: var(--navy2); border-radius: 10px; padding: 6px 14px; display: flex; align-items: center; gap: 12px; flex: none; }
+html[data-theme="light"] .phone-row { background: #e6edff; }
+.phone-row .rk { width: 40px; text-align: center; font-size: 32px; font-weight: 800; color: #c4cff0; }
+html[data-theme="light"] .phone-row .rk { color: #4a5578; }
+.phone-row .ph { width: 46px; height: 46px; border-radius: 8px; background: #22336b; overflow: hidden; flex: none; display: flex; align-items: center; justify-content: center; }
+.phone-row .ph img { width: 100%; height: 100%; object-fit: cover; }
+.phone-row .nm { flex: 1; min-width: 0; font-size: 25px; font-weight: 800; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone-row .nm small { display: block; font-size: 16px; color: #c4cff0; font-weight: 600; }
+html[data-theme="light"] .phone-row .nm small { color: #4a5578; }
+.phone-row .tm { font-size: 28px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.phone-champions { font-size: 18px; padding: 10px 14px; }
+.course-view.phone { flex-direction: column; gap: 14px; padding: 16px 16px 108px; }
+.course-view.phone .course-frame { flex: none; height: 46%; }
+.course-view.phone .course-side { width: auto; gap: 12px; }
+.course-view.phone .course-name { font-size: 30px; }
+.course-view.phone .course-hint { font-size: 20px; }
+.course-view.phone .course-open { font-size: 22px; padding: 12px 26px; }

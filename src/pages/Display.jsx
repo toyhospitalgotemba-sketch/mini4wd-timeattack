@@ -9,22 +9,27 @@ import { COURSE_LENGTH, COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.
 import { COURSE_IMAGE } from '../lib/courseImage.js';
 import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonChampions, seasonStandings } from '../lib/scoring.js';
-import { playFanfare, stopFanfare } from '../lib/fanfare.js';
+import { playFanfare, playUpdateChime, stopFanfare } from '../lib/fanfare.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
 const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', 'シリーズ'], ['course', 'コース'], ['auto', '自動']];
 const VIEWS = ['podium', 'list', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
+const PART_LABELS = [['chassis', 'シャーシ'], ['motor', 'モーター'], ['tire', 'タイヤ'], ['roller', 'ローラー']];
+const machineDetail = (m) => m ? [...PART_LABELS.filter(([k]) => m.parts?.[k]).map(([k, l]) => `${l}: ${m.parts[k]}`), ...(m.comment ? [m.comment] : [])] : [];
 
 function useStageScale() {
-  const [s, setS] = useState(1);
+  const [v, setV] = useState({ scale: 1, isPhone: false });
   useEffect(() => {
-    const f = () => setS(Math.min(window.innerWidth / 1920, window.innerHeight / 1080));
+    const f = () => {
+      const isPhone = window.innerWidth <= 820;
+      setV({ isPhone, scale: isPhone ? Math.min(window.innerWidth / 540, window.innerHeight / 960) : Math.min(window.innerWidth / 1920, window.innerHeight / 1080) });
+    };
     f(); window.addEventListener('resize', f);
     return () => window.removeEventListener('resize', f);
   }, []);
-  return s;
+  return v;
 }
 
 function Photo({ url, name, className }) {
@@ -40,7 +45,7 @@ function celebrate(rank) {
   }
 }
 
-function MusicBar({ soundOn, setSoundOn }) {
+function MusicBar({ soundOn, setSoundOn, registerStop }) {
   const [tracks] = useTracks();
   const ref = useRef(null);
   const [idx, setIdx] = useState(0);
@@ -53,6 +58,7 @@ function MusicBar({ soundOn, setSoundOn }) {
     if (playing && soundOn) a.play().catch(() => setPlaying(false)); else a.pause();
   }, [playing, soundOn, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = () => setIdx((i) => (i + 1) % tracks.length);
+  useEffect(() => { registerStop?.(() => { setPlaying(false); ref.current?.pause(); }); }, [registerStop]);
   return (
     <div className="d-music">
       {t && <audio ref={ref} src={t.url} preload="auto" onEnded={next} />}
@@ -70,12 +76,14 @@ function MusicBar({ soundOn, setSoundOn }) {
 export default function Display() {
   const { events, attempts, machines, byPlayer, byMachine, liveEvent, loading } = useApp();
   const [sp] = useSearchParams();
-  const scale = useStageScale();
+  const { scale, isPhone } = useStageScale();
   const [mode, setMode] = useState(sp.get('mode') || 'podium');
   const [autoIdx, setAutoIdx] = useState(0);
   const [banner, setBanner] = useState(null);
   const [holdPodium, setHoldPodium] = useState(false);
   const prev = useRef(null);
+  const prevAttempts = useRef(null);
+  const musicStopRef = useRef(null);
   const goRef = useRef(() => {});
   const touch = useRef(null);
   const [active, setActive] = useState(true);
@@ -122,6 +130,20 @@ export default function Display() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, [ranking]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // タイムが更新されたら音を鳴らし、表彰台ページに戻る
+  useEffect(() => {
+    if (loading || !ev) return;
+    const ids = new Set(attempts.filter((a) => a.event_id === ev.id && !a.voided && !a.course_out && a.time_ms != null).map((a) => a.id));
+    if (!prevAttempts.current || prevAttempts.current.key !== ev.id) { prevAttempts.current = { key: ev.id, ids }; return; }
+    const added = [...ids].some((id) => !prevAttempts.current.ids.has(id));
+    prevAttempts.current = { key: ev.id, ids };
+    if (!added) return;
+    if (soundOn) playUpdateChime();
+    setHoldPodium(true);
+    const t = setTimeout(() => setHoldPodium(false), 15000);
+    return () => clearTimeout(t);
+  }, [attempts, ev, loading, soundOn]);
+
   // 自動切り替え
   useEffect(() => {
     if (mode !== 'auto') return;
@@ -139,7 +161,7 @@ export default function Display() {
   }, []);
 
   useEffect(() => {
-    if (award === 3 && soundOn) playFanfare();
+    if (award === 3) { musicStopRef.current?.(); if (soundOn) playFanfare(); }
     if (award === null) stopFanfare();
   }, [award, soundOn]);
   useEffect(() => {
@@ -149,7 +171,7 @@ export default function Display() {
     return () => clearTimeout(t);
   }, [award]);
   useEffect(() => { if (award === 'done') celebrate(1); }, [award]);
-  const shown = mode === 'auto' ? (holdPodium ? 'podium' : VIEWS[autoIdx % VIEWS.length]) : holdPodium && mode === 'podium' ? 'podium' : mode;
+  const shown = holdPodium && award === null ? 'podium' : mode === 'auto' ? VIEWS[autoIdx % VIEWS.length] : mode;
   const go = (dir) => { const i = VIEWS.indexOf(shown); setMode(VIEWS[(i + dir + VIEWS.length) % VIEWS.length]); setHoldPodium(false); wake(); };
   goRef.current = go;
   const onDown = (e) => { if (e.target.closest('button, input, a')) { touch.current = null; return; } touch.current = { x: e.clientX, y: e.clientY }; };
@@ -167,18 +189,24 @@ export default function Display() {
   );
 
   let body;
-  if (award !== null) body = <AwardView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} step={award} />;
+  if (award !== null) body = <AwardView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} step={award} phone={isPhone} />;
   else if (loading) body = <div className="empty">よみこみちゅう…</div>;
   else if (!ev) body = <div className="empty">かいさいが まだ ないよ</div>;
-  else if (shown === 'course') body = <CourseView ev={ev} />;
-  else if (shown === 'points') body = <PointsView season={season} year={year} champions={champions} onYear={(y) => setPointsYear(y)} byPlayer={byPlayer} byMachine={byMachine} machines={machines} attempts={attempts} />;
+  else if (shown === 'course') body = <CourseView ev={ev} phone={isPhone} />;
+  else if (shown === 'points') body = isPhone
+    ? <PhonePointsView season={season} year={year} champions={champions} onYear={(y) => setPointsYear(y)} byPlayer={byPlayer} />
+    : <PointsView season={season} year={year} champions={champions} onYear={(y) => setPointsYear(y)} byPlayer={byPlayer} byMachine={byMachine} machines={machines} attempts={attempts} />;
   else if (!ranking.length) body = <div className="empty">まだ きろくが ないよ。さいしょの タイムを いれよう！</div>;
-  else if (shown === 'list') body = <ListView ranking={ranking} byPlayer={byPlayer} photoOf={photoOf} />;
-  else body = <PodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} ev={ev} />;
+  else if (shown === 'list') body = isPhone
+    ? <PhoneListView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} title="ぜんいんの ベストタイム" />
+    : <ListView ranking={ranking} byPlayer={byPlayer} photoOf={photoOf} />;
+  else body = isPhone
+    ? <PhonePodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} />
+    : <PodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} ev={ev} />;
 
   return (
-    <div className={'display-root' + (active ? ' active' : '')} onPointerMove={wake} onPointerDown={(e) => { wake(); onDown(e); }} onPointerUp={onUp}>
-      <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})` }}>
+    <div className={'display-root' + (active ? ' active' : '') + (isPhone ? ' phone' : '')} onPointerMove={wake} onPointerDown={(e) => { wake(); onDown(e); }} onPointerUp={onUp}>
+      <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, ...(isPhone ? { width: 540, height: 960 } : {}) }}>
         {Header}
         {body}
         {banner && shown !== 'podium' && <div style={{ position: 'absolute', left: 48, right: 48, bottom: 28 }}><div className="d-banner">{banner.text}</div></div>}
@@ -188,11 +216,11 @@ export default function Display() {
       <button type="button" className="d-arrow l" onClick={() => go(-1)} aria-label="まえの画面">‹</button>
       <button type="button" className="d-arrow r" onClick={() => go(1)} aria-label="つぎの画面">›</button>
       <div className="d-ctrl">
-        {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => setMode(k)}>{l}</button>)}
+        {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); }}>{l}</button>)}
         <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
         <button type="button" onClick={toggleFull}>全画面</button>
       </div>
-      <MusicBar soundOn={soundOn} setSoundOn={setSoundOn} />
+      <MusicBar soundOn={soundOn} setSoundOn={setSoundOn} registerStop={(fn) => { musicStopRef.current = fn; }} />
     </div>
   );
 }
@@ -205,9 +233,9 @@ function toggleFull() {
 function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
   const slot = (rank) => ranking.find((r) => r.rank === rank);
   const cfg = {
-    1: { ph: [280, 210], nm: 44, tm: 54, h: 240, f: 120 },
-    2: { ph: [230, 172], nm: 38, tm: 44, h: 170, f: 92 },
-    3: { ph: [230, 172], nm: 38, tm: 44, h: 130, f: 76 },
+    1: { ph: [260, 195], nm: 42, tm: 52, h: 190, f: 100 },
+    2: { ph: [215, 161], nm: 36, tm: 42, h: 140, f: 80 },
+    3: { ph: [215, 161], nm: 36, tm: 42, h: 110, f: 66 },
   };
   const renderCol = (rank) => {
     const r = slot(rank);
@@ -219,12 +247,15 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
         <div style={{ width: c.ph[0], height: c.ph[1] }}><Photo className="ph" url={photoOf(r)} name={p?.name} /></div>
         <div className="nm" style={{ fontSize: c.nm }}>{p?.name}</div>
         {byMachine[r.machineId] && <div className="mn">{byMachine[r.machineId].name}</div>}
+        {machineDetail(byMachine[r.machineId]).length > 0 && (
+          <div className="mdetail">{machineDetail(byMachine[r.machineId]).map((s, i) => <div key={i}>{s}</div>)}</div>
+        )}
         <div className="tm" style={{ fontSize: c.tm, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
         <div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div>
       </motion.div>
     );
   };
-  const side = ranking.filter((r) => r.rank >= 4).slice(0, 5);
+  const side = ranking;
   return (
     <LayoutGroup>
       <div style={{ flex: 1, display: 'flex', minHeight: 0 }}>
@@ -239,27 +270,26 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
           </div>
         </section>
         <aside className="side">
-          <h2>4い 〜 8い</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <h2>ぜんいんの タイム</h2>
+          <div className="side-list">
             <AnimatePresence initial={false}>
               {side.map((r) => (
                 <motion.div key={r.playerId} className="d-row" layout transition={spring} initial={{ opacity: 0, x: 40 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 40 }}>
-                  <div className="rk">{r.rank}</div>
+                  <div className="rk" style={r.rank <= 3 ? { color: MEDAL[r.rank - 1] } : undefined}>{r.rank}</div>
                   <Photo className="ph" url={photoOf(r)} name={byPlayer[r.playerId]?.name} />
-                  <div className="nm">{byPlayer[r.playerId]?.name}</div>
+                  <div className="nm">{byPlayer[r.playerId]?.name}{byMachine[r.machineId] && <small>{byMachine[r.machineId].name}</small>}</div>
                   <div className="tm">{formatTime(r.timeMs)}</div>
                 </motion.div>
               ))}
             </AnimatePresence>
           </div>
-          <CourseCard ev={ev} />
         </aside>
       </div>
     </LayoutGroup>
   );
 }
 
-function AwardView({ ranking, byPlayer, byMachine, photoOf, step }) {
+function AwardView({ ranking, byPlayer, byMachine, photoOf, step, phone }) {
   const order = [3, 2, 1];
   const revealed = step === 'done' ? order : order.slice(0, order.indexOf(step) + 1);
   const current = step === 'done' ? null : ranking.find((r) => r.rank === step);
@@ -270,21 +300,24 @@ function AwardView({ ranking, byPlayer, byMachine, photoOf, step }) {
         {[2, 1, 3].map((rank) => {
           const r = ranking.find((x) => x.rank === rank);
           const show = r && revealed.includes(rank);
-          const h = rank === 1 ? 300 : rank === 2 ? 210 : 160;
+          const h = phone ? (rank === 1 ? 150 : rank === 2 ? 110 : 85) : (rank === 1 ? 300 : rank === 2 ? 210 : 160);
           return (
-            <div key={rank} className="pcol" style={{ width: 360 }}>
+            <div key={rank} className="pcol" style={{ width: phone ? 164 : 360 }}>
               <AnimatePresence>
                 {show && (
                   <motion.div key={r.playerId} initial={{ opacity: 0, y: 120, scale: 0.7 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 16 }}
                     style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 10 }}>
-                    <div style={{ width: 300, height: 225 }}><Photo className="ph" url={photoOf(r)} name={byPlayer[r.playerId]?.name} /></div>
-                    <div className="nm" style={{ fontSize: rank === 1 ? 56 : 46 }}>{byPlayer[r.playerId]?.name}</div>
-                    {byMachine[r.machineId] && <div className="mn">{byMachine[r.machineId].name}</div>}
-                    <div className="tm" style={{ fontSize: rank === 1 ? 64 : 52, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
+                    <div style={{ width: phone ? 150 : 300, height: phone ? 112 : 225 }}><Photo className="ph" url={photoOf(r)} name={byPlayer[r.playerId]?.name} /></div>
+                    <div className="nm" style={{ fontSize: phone ? 30 : rank === 1 ? 56 : 46 }}>{byPlayer[r.playerId]?.name}</div>
+                    {byMachine[r.machineId] && <div className="mn" style={phone ? { fontSize: 17 } : undefined}>{byMachine[r.machineId].name}</div>}
+                    {!phone && machineDetail(byMachine[r.machineId]).length > 0 && (
+                      <div className="mdetail">{machineDetail(byMachine[r.machineId]).map((s, i) => <div key={i}>{s}</div>)}</div>
+                    )}
+                    <div className="tm" style={{ fontSize: phone ? 34 : rank === 1 ? 64 : 52, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
                   </motion.div>
                 )}
               </AnimatePresence>
-              <div className="blk" style={{ height: h, background: MEDAL[rank - 1], fontSize: rank === 1 ? 140 : 100, opacity: show ? 1 : 0.25 }}>{rank}</div>
+              <div className="blk" style={{ height: h, background: MEDAL[rank - 1], fontSize: phone ? 64 : rank === 1 ? 140 : 100, opacity: show ? 1 : 0.25 }}>{rank}</div>
             </div>
           );
         })}
@@ -309,14 +342,14 @@ function CourseCard({ ev }) {
   );
 }
 
-function CourseView({ ev }) {
+function CourseView({ ev, phone }) {
   const url = ev?.course_url || COURSE_PAGE_URL;
   const name = ev?.course_name || COURSE_PAGE_NAME;
   const img = ev?.course_image_url || (!ev?.course_url ? COURSE_IMAGE : null);
   const [showPage, setShowPage] = useState(false);
   if (!url && !img) return <div className="empty">コースのURL未設定</div>;
   return (
-    <section className="course-view">
+    <section className={"course-view" + (phone ? " phone" : "")}>
       <div className="course-frame">
         {showPage && url
           ? <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />
@@ -327,7 +360,7 @@ function CourseView({ ev }) {
       <aside className="course-side">
         <div className="course-name">{name}</div>
         {!ev?.course_url && <div className="course-length">{COURSE_LENGTH}</div>}
-        {url && <div className="course-qr"><QrImage text={url} size={260} /></div>}
+        {url && <div className="course-qr"><QrImage text={url} size={phone ? 150 : 260} /></div>}
         <div className="course-hint">QRを よみとると<br />スマホで このコースが開くよ</div>
         {url && (showPage
           ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>‹ コース図に もどる</button>
@@ -434,5 +467,83 @@ function PointsView({ season, year, champions, onYear, byPlayer, byMachine, mach
         </div>
       </section>
     </LayoutGroup>
+  );
+}
+
+/* ───── スマホ用モニター（縦長 540×960） ───── */
+function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner }) {
+  const slot = (rank) => ranking.find((r) => r.rank === rank);
+  const cfg = { 1: { ph: [150, 112], nm: 30, tm: 34, h: 104, f: 56 }, 2: { ph: [124, 93], nm: 26, tm: 29, h: 78, f: 44 }, 3: { ph: [124, 93], nm: 26, tm: 29, h: 60, f: 38 } };
+  const col = (rank) => {
+    const r = slot(rank); const c = cfg[rank];
+    if (!r) return <div key={'e' + rank} className="pcol phone-pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div></div>;
+    const m = byMachine[r.machineId];
+    return (
+      <motion.div key={r.playerId} className="pcol phone-pcol" layout transition={spring}>
+        <div style={{ width: c.ph[0], height: c.ph[1] }}><Photo className="ph" url={photoOf(r)} name={byPlayer[r.playerId]?.name} /></div>
+        <div className="nm" style={{ fontSize: c.nm }}>{byPlayer[r.playerId]?.name}</div>
+        {m && <div className="mn" style={{ fontSize: 17 }}>{m.name}</div>}
+        {machineDetail(m).length > 0 && <div className="mdetail phone">{machineDetail(m).map((s, i) => <div key={i}>{s}</div>)}</div>}
+        <div className="tm" style={{ fontSize: c.tm, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
+        <div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div>
+      </motion.div>
+    );
+  };
+  return (
+    <LayoutGroup>
+      <section className="phone-podium">
+        <div style={{ height: 46 }}>
+          <AnimatePresence>
+            {banner && <motion.div key={banner.id} className="d-banner phone-banner" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{banner.text}</motion.div>}
+          </AnimatePresence>
+        </div>
+        <div className="podium-row phone-podium-row">{[2, 1, 3].map(col)}</div>
+        <PhoneListView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} title="ぜんいんの タイム" compact />
+      </section>
+    </LayoutGroup>
+  );
+}
+
+function PhoneListView({ ranking, byPlayer, byMachine, photoOf, title, compact }) {
+  return (
+    <section className={'phone-list' + (compact ? ' compact' : '')}>
+      <h2>{title}</h2>
+      <div className="phone-list-rows">
+        {ranking.map((r) => (
+          <motion.div key={r.playerId} className="phone-row" layout transition={spring}>
+            <div className="rk" style={r.rank <= 3 ? { color: MEDAL[r.rank - 1] } : undefined}>{r.rank}</div>
+            <Photo className="ph" url={photoOf(r)} name={byPlayer[r.playerId]?.name} />
+            <div className="nm">{byPlayer[r.playerId]?.name}{byMachine?.[r.machineId] && <small>{byMachine[r.machineId].name}</small>}</div>
+            <div className="tm">{formatTime(r.timeMs)}</div>
+          </motion.div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function PhonePointsView({ season, year, champions, onYear, byPlayer }) {
+  return (
+    <section className="phone-list">
+      <div className="row" style={{ gap: 10, justifyContent: 'center' }}>
+        <button type="button" className="year-btn" onClick={() => onYear(year - 1)} aria-label="まえの年">‹</button>
+        <h2>{year}年シリーズ</h2>
+        <button type="button" className="year-btn" onClick={() => onYear(year + 1)} aria-label="つぎの年">›</button>
+      </div>
+      <div className="phone-list-rows">
+        {season.rows.map((r) => (
+          <div key={r.playerId} className="phone-row">
+            <div className="rk" style={r.rank <= 3 ? { color: MEDAL[r.rank - 1] } : undefined}>{r.rank}</div>
+            <div className="nm">{byPlayer[r.playerId]?.name}</div>
+            <div className="tm">{r.total}pt</div>
+          </div>
+        ))}
+        {!season.rows.length && <div className="empty" style={{ fontSize: 24 }}>この年の けっかは まだ ないよ</div>}
+      </div>
+      <div className="champions-bar phone-champions">
+        <span className="champions-label">🏆 歴代チャンピオン</span>
+        {champions.map((c) => <span key={c.year} className="champion-chip">{c.year}年 {byPlayer[c.playerId]?.name}（{c.total}pt）</span>)}
+      </div>
+    </section>
   );
 }

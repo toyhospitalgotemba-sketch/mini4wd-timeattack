@@ -63,7 +63,7 @@ export default function Home() {
         <Link className="tile blue" to="/display" aria-label="モニター"><Icon k="monitor" size={84} /><small>モニター</small></Link>
         <Link className="tile" to="/machines" aria-label="マシン"><Icon k="car" size={84} /><small>マシン</small></Link>
         <Link className="tile" to="/machines/new" aria-label="マシンを増やす"><Icon k="plus" size={84} /><small>マシンを 増やす</small></Link>
-        <Link className="tile" to="/course" aria-label="コース"><Icon k="course" size={84} /><small>コース</small></Link>
+        <Link className="tile" to="/schedule" aria-label="よてい"><Icon k="cal" size={84} /><small>よてい</small></Link>
         <Link className="tile" to="/rules" aria-label="ルール"><Icon k="flag" size={84} /><small>ルール</small></Link>
       </div>
       {profile && (

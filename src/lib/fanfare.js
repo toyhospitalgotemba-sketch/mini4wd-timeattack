@@ -56,3 +56,24 @@ export function stopFanfare() {
   for (const n of nodes) { try { n.stop(); } catch { /* already stopped */ } }
   nodes = [];
 }
+
+/** タイム更新の短い効果音（ピロリン） */
+export function playUpdateChime() {
+  try {
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+  } catch { return; }
+  const t0 = ctx.currentTime + 0.02;
+  [880, 1174.66, 1567.98].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.value = freq;
+    const t = t0 + i * 0.11;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(0.18, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.32);
+    osc.connect(g).connect(ctx.destination);
+    osc.start(t); osc.stop(t + 0.36);
+  });
+}
