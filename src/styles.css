@@ -453,3 +453,17 @@ html[data-theme="light"] .pcol.podium-flash .nm { color: var(--blue); }
 .flash-crown { font-size: 72px; line-height: 1; animation: crown-bounce .5s ease-in-out 8 alternate; }
 .flash-crown.phone { font-size: 44px; }
 @keyframes crown-bounce { from { transform: translateY(0) rotate(-8deg); } to { transform: translateY(-16px) rotate(8deg); } }
+
+/* ログイン画面: ロゴ・名前ボタンを画面中央に（スマホ幅でもずれない） */
+.login-page { align-items: center; text-align: center; }
+.login-page > * { width: 100%; }
+.login-page > .main-logo {
+  width: min(72vw, 300px); height: auto; max-height: 40dvh;
+  object-fit: contain; object-position: center;
+  margin-inline: auto; align-self: center;
+}
+.login-names { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.login-names > button { flex: 1 1 104px; min-width: 96px; max-width: calc((100% - 16px) / 3); }
+@media (max-width: 380px) {
+  .login-names > button { max-width: calc((100% - 8px) / 2); }
+}

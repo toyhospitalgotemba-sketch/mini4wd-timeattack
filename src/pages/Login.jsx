@@ -23,7 +23,7 @@ export default function Login() {
     <div className="auth login-page">
       <img className="main-logo" src={MAIN_LOGO} alt="ミニ四駆とコースのロゴ" />
       <p className="hint" style={{ textAlign: 'center' }}>じぶんの なまえを えらんで、4けたの ばんごう</p>
-      <div className="grid3">
+      <div className="login-names">
         {list.map((p) => (
           <button key={p.id} type="button" onClick={() => { setWho(p); setErr(''); }}
             style={{ height: 84, borderRadius: 12, border: `3px solid ${who?.id === p.id ? 'var(--blue)' : 'var(--line)'}`, background: who?.id === p.id ? '#e6edff' : 'var(--card)', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontWeight: 800, fontSize: 17 }}>
