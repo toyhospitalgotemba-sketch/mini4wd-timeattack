@@ -250,3 +250,6 @@ html[data-theme="dark"] .home-tiles .tile.red, html[data-theme="dark"] .home-til
 .course-open { background: var(--red); color: #fff; font-size: 30px; font-weight: 800; text-decoration: none; padding: 18px 34px; border-radius: 999px; }
 .course-note { font-size: 22px; color: #c4cff0; line-height: 1.4; }
 html[data-theme="light"] .course-note { color: #4a5578; }
+.course-length { font-size: 36px; font-weight: 800; color: var(--red); }
+button.course-open { border: 0; cursor: pointer; font-family: inherit; }
+a.course-note { text-decoration: underline; }

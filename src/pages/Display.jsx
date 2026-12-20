@@ -5,7 +5,8 @@ import confetti from 'canvas-confetti';
 import { useApp } from '../store.jsx';
 import { ThemeToggle } from '../components/ui.jsx';
 import { QrImage } from './EventDetail.jsx';
-import { COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.js';
+import { COURSE_LENGTH, COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.js';
+import { COURSE_IMAGE } from '../lib/courseImage.js';
 import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonStandings } from '../lib/scoring.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
@@ -300,20 +301,27 @@ function CourseCard({ ev }) {
 function CourseView({ ev }) {
   const url = ev?.course_url || COURSE_PAGE_URL;
   const name = ev?.course_name || COURSE_PAGE_NAME;
-  if (!url) return <div className="empty">コースのURL未設定</div>;
+  const img = ev?.course_image_url || (!ev?.course_url ? COURSE_IMAGE : null);
+  const [showPage, setShowPage] = useState(false);
+  if (!url && !img) return <div className="empty">コースのURL未設定</div>;
   return (
     <section className="course-view">
       <div className="course-frame">
-        {ev?.course_image_url
-          ? <img src={ev.course_image_url} alt="コース全体" />
-          : <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />}
+        {showPage && url
+          ? <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />
+          : img
+            ? <img src={img} alt="コース全体図" />
+            : <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />}
       </div>
       <aside className="course-side">
         <div className="course-name">{name}</div>
-        <div className="course-qr"><QrImage text={url} size={280} /></div>
-        <div className="course-hint">QRを よみとると<br />スマホで 見られるよ</div>
-        <a className="course-open" href={url} target="_blank" rel="noreferrer">新しいタブで開く ↗</a>
-        <div className="course-note">画面が出ないときは<br />「新しいタブで開く」を押してね</div>
+        {!ev?.course_url && <div className="course-length">{COURSE_LENGTH}</div>}
+        {url && <div className="course-qr"><QrImage text={url} size={260} /></div>}
+        <div className="course-hint">QRを よみとると<br />スマホで このコースが開くよ</div>
+        {url && (showPage
+          ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>‹ コース図に もどる</button>
+          : <button type="button" className="course-open" onClick={() => setShowPage(true)}>ページを開く</button>)}
+        {url && <a className="course-note" href={url} target="_blank" rel="noreferrer">新しいタブで開く ↗</a>}
       </aside>
     </section>
   );
