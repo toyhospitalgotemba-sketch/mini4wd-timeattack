@@ -211,3 +211,42 @@ html[data-theme="light"] .side { background: #fff; }
 html[data-theme="light"] .d-row, html[data-theme="light"] .l-row, html[data-theme="light"] .p-row, html[data-theme="light"] .course-card { background: #e6edff; }
 html[data-theme="light"] .d-row .rk, html[data-theme="light"] .empty { color: #4a5578; }
 html[data-theme="light"] .pcol .ph, html[data-theme="light"] .d-row .ph, html[data-theme="light"] .course-card .cimg { background: #c9d6ff; color: #4a5578; }
+
+/* ───── トリコロール（白・赤・青）＋チェッカーフラッグ ───── */
+:root { --red: #e60012; --blue: #0057b8; --checker: repeating-conic-gradient(#111 0% 25%, #fff 0% 50%) 0 0 / 16px 16px; }
+html[data-theme="dark"] { --red: #ff4d5e; --blue: #4f86ff; }
+.btn.blue { background: var(--blue); }
+.badge { background: var(--red); color: #fff; }
+.d-live { background: var(--red); color: #fff; }
+.nav { border-top: 0; }
+.nav::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 8px; background: var(--checker); }
+.nav a { padding-top: 16px; min-height: 64px; }
+.nav a.on { color: var(--blue); }
+.nav a.nav-monitor { margin: 12px 6px 8px; border-radius: 16px; background: var(--red); color: #fff; padding-top: 10px; }
+.nav a.nav-monitor.on { background: var(--blue); color: #fff; }
+.d-head { position: relative; }
+.d-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 12px; background: var(--checker); background-size: 24px 24px; }
+.d-ctrl button.on, .d-music button.on { background: var(--red); color: #fff; }
+.side h2, .list-title h2, .award-title { color: #fff; }
+html[data-theme="light"] .side h2, html[data-theme="light"] .list-title h2, html[data-theme="light"] .award-title { color: var(--blue); }
+/* ホーム: アイコン主役のタイル */
+.home-tiles .tile { min-height: 168px; gap: 10px; position: relative; overflow: hidden; color: var(--blue); }
+.home-tiles .tile::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 10px; background: var(--checker); }
+.home-tiles .tile small { font-size: 16px; font-weight: 800; color: var(--ink, var(--navy)); }
+.home-tiles .tile.red { background: var(--red); border-color: var(--red); color: #fff; }
+.home-tiles .tile.blue { background: var(--blue); border-color: var(--blue); color: #fff; }
+.home-tiles .tile.red small, .home-tiles .tile.blue small { color: #fff; }
+html[data-theme="dark"] .home-tiles .tile { color: #7fb2ff; }
+html[data-theme="dark"] .home-tiles .tile.red, html[data-theme="dark"] .home-tiles .tile.blue { color: #fff; }
+/* コース大画面 */
+.course-view { flex: 1; display: flex; gap: 28px; padding: 32px 48px 40px; min-height: 0; }
+.course-frame { flex: 1; min-width: 0; background: #fff; border-radius: 24px; overflow: hidden; border: 6px solid var(--blue); }
+.course-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.course-frame img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.course-side { width: 380px; flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; }
+.course-name { font-size: 52px; font-weight: 800; line-height: 1.15; }
+.course-qr { background: #fff; border-radius: 16px; padding: 10px; }
+.course-hint { font-size: 30px; font-weight: 800; line-height: 1.4; }
+.course-open { background: var(--red); color: #fff; font-size: 30px; font-weight: 800; text-decoration: none; padding: 18px 34px; border-radius: 999px; }
+.course-note { font-size: 22px; color: #c4cff0; line-height: 1.4; }
+html[data-theme="light"] .course-note { color: #4a5578; }

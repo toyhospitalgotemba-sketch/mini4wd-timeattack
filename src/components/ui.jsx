@@ -115,29 +115,41 @@ export function PhotoPicker({ value, onChange, label = 'しゃしんを とる',
   );
 }
 
+// 自作SVGアイコン（外部画像・商標ロゴは使わない）
 const I = {
   home: <path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z" />,
-  time: <><circle cx="12" cy="13" r="8" /><path d="M12 9v4l3 2M9 2h6" /></>,
-  rank: <path d="M3 21V11h5v10zM9.5 21V4h5v17zM16 21v-7h5v7z" />,
-  car: <><rect x="7" y="3" width="10" height="18" rx="4" /><path d="M3 7h3M3 17h3M18 7h3M18 17h3" /></>,
+  // ストップウォッチ
+  time: <><path d="M9 2h6M12 2v3" /><circle cx="12" cy="14" r="8" /><path d="M12 10v4l3 2" /></>,
+  // モニター（大型画面）
+  monitor: <><rect x="2.5" y="4" width="19" height="13" rx="2" /><path d="M8 21h8M12 17v4M6 13l3-3 2.5 2L15 8" /></>,
+  // ミニ四駆（上から見た形: ボディ＋4つのタイヤ＋ローラー）
+  car: <><rect x="8" y="2.5" width="8" height="19" rx="3.5" /><path d="M10.5 8h3M10 16h4" /><rect x="2.5" y="5" width="3.5" height="5" rx="1" /><rect x="18" y="5" width="3.5" height="5" rx="1" /><rect x="2.5" y="14" width="3.5" height="5" rx="1" /><rect x="18" y="14" width="3.5" height="5" rx="1" /></>,
   cal: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></>,
+  // チェッカーフラッグ
+  flag: <><path d="M5 21V3" /><path d="M5 4h13l-2.5 4L18 12H5" /><path d="M9.5 4v4M14 4v4M7.2 8h2.3M11.8 8H14M9.5 8v4M14 8v4" /></>,
+  plus: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
+  course: <><path d="M4 20c8 0 4-6 10-6s2-6 6-8" /><circle cx="4" cy="20" r="1.6" /><path d="M20 6V2.5M20 2.5h-4l1.2 1.7L16 6h4" /></>,
 };
-const Icon = ({ k }) => <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>;
+export const Icon = ({ k, size }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>
+);
 
 export function BottomNav() {
   const { tx } = useApp();
   const items = [
     ['/', 'home', tx('ホーム', 'ホーム')],
     ['/input', 'time', tx('いれる', 'タイム入力')],
-    ['/display', 'rank', tx('ランキング', '結果')],
     ['/machines', 'car', tx('マシン', 'マシン')],
     ['/schedule', 'cal', tx('いつ？', '開催')],
+    // モニターは大型画面用なので一番右に置いて差別化する
+    ['/display', 'monitor', tx('モニター', 'モニター')],
   ];
   return (
     <nav className="nav" aria-label="メニュー">
       <div className="nav-in">
         {items.map(([to, ic, label]) => (
-          <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => (isActive ? 'on' : '')}>
+          <NavLink key={to} to={to} end={to === '/'}
+            className={({ isActive }) => (to === '/display' ? 'nav-monitor' : '') + (isActive ? ' on' : '')}>
             <Icon k={ic} />{label}
           </NavLink>
         ))}

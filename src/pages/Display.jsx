@@ -5,13 +5,14 @@ import confetti from 'canvas-confetti';
 import { useApp } from '../store.jsx';
 import { ThemeToggle } from '../components/ui.jsx';
 import { QrImage } from './EventDetail.jsx';
+import { COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.js';
 import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonStandings } from '../lib/scoring.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
-const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', '年間'], ['auto', '自動']];
-const VIEWS = ['podium', 'list', 'points'];
+const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', '年間'], ['course', 'コース'], ['auto', '自動']];
+const VIEWS = ['podium', 'list', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
 
 function useStageScale() {
@@ -116,13 +117,13 @@ export default function Display() {
   // 自動切り替え
   useEffect(() => {
     if (mode !== 'auto') return;
-    const t = setInterval(() => setAutoIdx((i) => (i + 1) % 3), 14000);
+    const t = setInterval(() => setAutoIdx((i) => (i + 1) % VIEWS.length), 14000);
     return () => clearInterval(t);
   }, [mode]);
 
   useEffect(() => {
     const h = (e) => {
-      if (e.key === '1') setMode('podium'); if (e.key === '2') setMode('list'); if (e.key === '3') setMode('points'); if (e.key === '4') setMode('auto');
+      if (e.key === '1') setMode('podium'); if (e.key === '2') setMode('list'); if (e.key === '3') setMode('points'); if (e.key === '4') setMode('course'); if (e.key === '5') setMode('auto');
       if (e.key === 'f' || e.key === 'F') toggleFull();
       if (e.key === 'ArrowLeft') goRef.current(-1); if (e.key === 'ArrowRight') goRef.current(1);
     };
@@ -136,7 +137,7 @@ export default function Display() {
     return () => clearTimeout(t);
   }, [award]);
   useEffect(() => { if (award === 'done') celebrate(1); }, [award]);
-  const shown = mode === 'auto' ? (holdPodium ? 'podium' : ['podium', 'list', 'points'][autoIdx]) : holdPodium && mode === 'podium' ? 'podium' : mode;
+  const shown = mode === 'auto' ? (holdPodium ? 'podium' : VIEWS[autoIdx % VIEWS.length]) : holdPodium && mode === 'podium' ? 'podium' : mode;
   const go = (dir) => { const i = VIEWS.indexOf(shown); setMode(VIEWS[(i + dir + VIEWS.length) % VIEWS.length]); setHoldPodium(false); wake(); };
   goRef.current = go;
   const onDown = (e) => { if (e.target.closest('button, input, a')) { touch.current = null; return; } touch.current = { x: e.clientX, y: e.clientY }; };
@@ -157,6 +158,7 @@ export default function Display() {
   if (award !== null) body = <AwardView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} step={award} />;
   else if (loading) body = <div className="empty">よみこみちゅう…</div>;
   else if (!ev) body = <div className="empty">かいさいが まだ ないよ</div>;
+  else if (shown === 'course') body = <CourseView ev={ev} />;
   else if (shown === 'points') body = <PointsView season={season} ev={ev} byPlayer={byPlayer} byMachine={byMachine} machines={machines} attempts={attempts} />;
   else if (!ranking.length) body = <div className="empty">まだ きろくが ないよ。さいしょの タイムを いれよう！</div>;
   else if (shown === 'list') body = <ListView ranking={ranking} byPlayer={byPlayer} photoOf={photoOf} />;
@@ -288,10 +290,32 @@ function CourseCard({ ev }) {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
         <div style={{ fontSize: 22, color: '#c4cff0' }}>きょうの コース</div>
         <div style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.15 }}>{ev.course_name || 'コース みてい'}</div>
-        {ev.course_url && <div style={{ fontSize: 20, color: '#c4cff0' }}>QRを よみとって 見る</div>}
+        {(ev.course_url || COURSE_PAGE_URL) && <div style={{ fontSize: 20, color: '#c4cff0' }}>QRを よみとって 見る</div>}
       </div>
-      {ev.course_url && <div style={{ background: '#fff', borderRadius: 8, padding: 4, flex: 'none' }}><QrImage text={ev.course_url} size={120} /></div>}
+      {(ev.course_url || COURSE_PAGE_URL) && <div style={{ background: '#fff', borderRadius: 8, padding: 4, flex: 'none' }}><QrImage text={ev.course_url || COURSE_PAGE_URL} size={120} /></div>}
     </div>
+  );
+}
+
+function CourseView({ ev }) {
+  const url = ev?.course_url || COURSE_PAGE_URL;
+  const name = ev?.course_name || COURSE_PAGE_NAME;
+  if (!url) return <div className="empty">コースのURL未設定</div>;
+  return (
+    <section className="course-view">
+      <div className="course-frame">
+        {ev?.course_image_url
+          ? <img src={ev.course_image_url} alt="コース全体" />
+          : <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />}
+      </div>
+      <aside className="course-side">
+        <div className="course-name">{name}</div>
+        <div className="course-qr"><QrImage text={url} size={280} /></div>
+        <div className="course-hint">QRを よみとると<br />スマホで 見られるよ</div>
+        <a className="course-open" href={url} target="_blank" rel="noreferrer">新しいタブで開く ↗</a>
+        <div className="course-note">画面が出ないときは<br />「新しいタブで開く」を押してね</div>
+      </aside>
+    </section>
   );
 }
 

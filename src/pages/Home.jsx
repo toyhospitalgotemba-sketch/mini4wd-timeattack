@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { Avatar } from '../components/ui.jsx';
+import { Avatar, Icon } from '../components/ui.jsx';
 import { daysUntil, formatDateShort } from '../lib/format.js';
 
 export default function Home() {
@@ -26,13 +26,13 @@ export default function Home() {
           </button>
         </div>
       </div>
-      <div className="grid2">
-        <Link className="tile y" to="/input"><b>タイムを<br />いれる</b><span>はしったら ここ</span></Link>
-        <Link className="tile b" to="/display"><b>ランキング</b><span>じゅんいを みる</span></Link>
-        <Link className="tile" to="/machines"><b>マシン</b><span>しょうかい・とうろく</span></Link>
-        <Link className="tile" to="/schedule"><b>いつ やるの？</b><span>ひにち・ばしょ・コース</span></Link>
-        <Link className="tile" to="/rules"><b>ルール</b><span>これだけは まもろう</span></Link>
-        <Link className="tile" to="/machines/new"><b>マシンを<br />ふやす</b><span>しゃしんを とろう</span></Link>
+      <div className="grid2 home-tiles">
+        <Link className="tile red" to="/input" aria-label="タイムをいれる"><Icon k="time" size={84} /><small>タイムを いれる</small></Link>
+        <Link className="tile blue" to="/display" aria-label="モニター"><Icon k="monitor" size={84} /><small>モニター</small></Link>
+        <Link className="tile" to="/machines" aria-label="マシン"><Icon k="car" size={84} /><small>マシン</small></Link>
+        <Link className="tile" to="/schedule" aria-label="いつやるの"><Icon k="cal" size={84} /><small>いつ やるの？</small></Link>
+        <Link className="tile" to="/rules" aria-label="ルール"><Icon k="flag" size={84} /><small>ルール</small></Link>
+        <Link className="tile" to="/machines/new" aria-label="マシンをふやす"><Icon k="plus" size={84} /><small>マシンを ふやす</small></Link>
       </div>
     </>
   );
