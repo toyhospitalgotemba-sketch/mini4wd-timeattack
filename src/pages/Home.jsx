@@ -45,7 +45,7 @@ export default function Home() {
             : tx('まだ かいさいが ないよ', '開催が登録されていません')}
         </div>
         <div className="row" style={{ gap: 10, flex: 'none' }}>
-          <Link to="/admin" aria-label="管理" style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--card)', border: '2px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue)' }}>
+          <Link to="/admin" aria-label="せってい（名前や記録をなおす）" style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--card)', border: '2px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue)' }}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></svg>
           </Link>
           <button type="button" className="row" style={{ background: 'none', border: 0, padding: 0 }} onClick={() => { setNewName(me?.name || ''); setProfile(true); }} aria-label="じぶんの なまえ">
@@ -60,7 +60,7 @@ export default function Home() {
       )}
       <div className="grid2 home-tiles">
         <Link className="tile" to="/input" aria-label="タイム"><Icon k="time" size={84} /><small>タイム</small></Link>
-        <Link className="tile blue" to="/display" aria-label="モニター"><Icon k="monitor" size={84} /><small>モニター</small></Link>
+        <Link className="tile blue" to="/ranking" aria-label="順位"><Icon k="trophy" size={84} /><small>順位</small></Link>
         <Link className="tile" to="/machines" aria-label="マシン"><Icon k="car" size={84} /><small>マシン</small></Link>
         <Link className="tile" to="/machines/new" aria-label="マシンを増やす"><Icon k="plus" size={84} /><small>マシンを 増やす</small></Link>
         <Link className="tile" to="/schedule" aria-label="よてい"><Icon k="cal" size={84} /><small>よてい</small></Link>

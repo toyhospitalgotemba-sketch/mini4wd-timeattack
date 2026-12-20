@@ -9,7 +9,7 @@ import { COURSE_LENGTH, COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.
 import { COURSE_IMAGE } from '../lib/courseImage.js';
 import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonChampions, seasonStandings } from '../lib/scoring.js';
-import { playFanfare, playUpdateChime, stopFanfare } from '../lib/fanfare.js';
+import { PODIUM_SE_OPTIONS, RANK_SE_OPTIONS, playFanfare, playPodiumChime, playUpdateChime, stopFanfare } from '../lib/fanfare.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
@@ -45,31 +45,136 @@ function celebrate(rank) {
   }
 }
 
-function MusicBar({ soundOn, setSoundOn, registerStop }) {
-  const [tracks] = useTracks();
+/**
+ * モニター画面の歯車（⚙）の中身: 音楽・音量・効果音・大型モニター設定は全部ここ。
+ * BGM の audio はパネルを閉じても鳴り続けるよう常時マウントする。
+ * registerDuck(ms) で、効果音の間だけ BGM の音量を下げる。
+ */
+function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClose,
+  seVol, setSeVol, seRank, setSeRank, sePodium, setSePodium }) {
+  const { api } = useApp();
+  const [tracks, reloadTracks] = useTracks();
   const ref = useRef(null);
+  const fileRef = useRef(null);
+  const duckTimer = useRef(null);
   const [idx, setIdx] = useState(0);
   const [playing, setPlaying] = useState(false);
+  const [ducked, setDucked] = useState(false);
   const [vol, setVol] = useState(() => Number(localStorage.getItem('m4wd-vol') ?? 0.6));
+  const [msg, setMsg] = useState('');
+  const [upBusy, setUpBusy] = useState(false);
   const t = tracks.length ? tracks[idx % tracks.length] : null;
-  useEffect(() => { if (ref.current) ref.current.volume = vol; localStorage.setItem('m4wd-vol', String(vol)); }, [vol]);
+  useEffect(() => {
+    if (ref.current) ref.current.volume = vol * (ducked ? 0.15 : 1);
+    localStorage.setItem('m4wd-vol', String(vol));
+  }, [vol, ducked]);
   useEffect(() => {
     const a = ref.current; if (!a || !t) return;
     if (playing && soundOn) a.play().catch(() => setPlaying(false)); else a.pause();
   }, [playing, soundOn, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const next = () => setIdx((i) => (i + 1) % tracks.length);
   useEffect(() => { registerStop?.(() => { setPlaying(false); ref.current?.pause(); }); }, [registerStop]);
+  useEffect(() => {
+    registerDuck?.((ms) => {
+      setDucked(true);
+      clearTimeout(duckTimer.current);
+      duckTimer.current = setTimeout(() => setDucked(false), ms);
+    });
+  }, [registerDuck]);
+  const preview = (kind) => {
+    setSoundOn(true);
+    const ms = kind === 'podium' ? playPodiumChime(sePodium, seVol) : playUpdateChime(seRank, seVol);
+    setDucked(true);
+    clearTimeout(duckTimer.current);
+    duckTimer.current = setTimeout(() => setDucked(false), ms);
+  };
+  const addMusic = async (e) => {
+    const files = [...(e.target.files || [])]; e.target.value = '';
+    if (!files.length) return;
+    setUpBusy(true);
+    try {
+      for (const f of files) await api.act((b) => b.addTrack(f, f.name.replace(/\.[^.]+$/, '')));
+      await reloadTracks(); setMsg(`${files.length}きょく ついかしました`);
+    } catch (err) { setMsg('ついかできません: ' + (err.message || err)); } finally { setUpBusy(false); }
+  };
+  const delMusic = async (tr) => {
+    if (!window.confirm(`「${tr.title}」を けしますか？`)) return;
+    await api.act((b) => b.deleteTrack(tr.id)); await reloadTracks(); setMsg('けしました');
+  };
   return (
-    <div className="d-music">
+    <>
       {t && <audio ref={ref} src={t.url} preload="auto" onEnded={next} />}
-      <button type="button" className={soundOn ? 'on' : ''} onClick={() => { setSoundOn(!soundOn); if (soundOn) stopFanfare(); }} aria-label="音のオンオフ">{soundOn ? '🔊 音' : '🔇 音'}</button>
-      {tracks.length > 0 && <>
-        <button type="button" className={playing && soundOn ? 'on' : ''} onClick={() => { setPlaying((p) => !p); if (!soundOn) setSoundOn(true); }} aria-label="音楽">{playing && soundOn ? '❚❚ 音楽' : '♪ 音楽'}</button>
-        <button type="button" onClick={next} aria-label="つぎの曲">▶▶</button>
-        <input type="range" min="0" max="1" step="0.05" value={vol} onChange={(e) => setVol(Number(e.target.value))} aria-label="音量" />
-        {playing && soundOn && t && <span className="ttl">♪ {t.title}</span>}
-      </>}
-    </div>
+      {open && (
+        <div className="d-settings" role="dialog" aria-label="音楽とモニターの設定">
+          <div className="row between">
+            <h2>⚙ 音楽・モニター設定</h2>
+            <button type="button" className="d-set-close" onClick={onClose} aria-label="とじる">✕ とじる</button>
+          </div>
+          <div className="d-set-sec">
+            <div className="d-set-label">音</div>
+            <button type="button" className={'d-set-btn' + (soundOn ? ' on' : '')}
+              onClick={() => { setSoundOn(!soundOn); if (soundOn) stopFanfare(); }}>
+              {soundOn ? '🔊 音オン' : '🔇 音オフ'}
+            </button>
+          </div>
+          <div className="d-set-sec">
+            <div className="d-set-label">音楽（BGM）{tracks.length ? `　${tracks.length}曲` : ''}</div>
+            {tracks.length > 0 ? (
+              <>
+                <div className="row wrap">
+                  <button type="button" className={'d-set-btn' + (playing && soundOn ? ' on' : '')}
+                    onClick={() => { setPlaying((v) => !v); if (!soundOn) setSoundOn(true); }}>
+                    {playing && soundOn ? '❚❚ とめる' : '♪ ながす'}
+                  </button>
+                  <button type="button" className="d-set-btn" onClick={next}>▶▶ つぎの曲</button>
+                </div>
+                {t && <div className="d-set-note">♪ {t.title}</div>}
+              </>
+            ) : <div className="d-set-note">曲がありません。supabase/add_music.sql を 1回 実行すると、はじめの10曲が入ります。</div>}
+            <label className="d-set-row">音楽の音量
+              <input type="range" min="0" max="1" step="0.05" value={vol} onChange={(e) => setVol(Number(e.target.value))} aria-label="音楽の音量" />
+            </label>
+            <input ref={fileRef} type="file" accept="audio/*,.mp3" multiple hidden onChange={addMusic} />
+            <button type="button" className="d-set-btn" disabled={upBusy} onClick={() => fileRef.current?.click()}>
+              {upBusy ? 'アップロード中…' : '＋ mp3 を追加'}
+            </button>
+            {tracks.map((tr) => (
+              <div key={tr.id} className="d-set-track">
+                <span>♪ {tr.title}</span>
+                <button type="button" className="d-set-del" onClick={() => delMusic(tr)}>けす</button>
+              </div>
+            ))}
+          </div>
+          <div className="d-set-sec">
+            <div className="d-set-label">効果音</div>
+            <label className="d-set-row">効果音の音量
+              <input type="range" min="0" max="1" step="0.05" value={seVol} onChange={(e) => setSeVol(Number(e.target.value))} aria-label="効果音の音量" />
+            </label>
+            <label className="d-set-row">順位更新の音
+              <select value={seRank} onChange={(e) => setSeRank(e.target.value)} aria-label="順位更新の音">
+                {RANK_SE_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+              <button type="button" className="d-set-btn sm" onClick={() => preview('rank')}>▶ 試し聞き</button>
+            </label>
+            <label className="d-set-row">表彰台入れ替えの音
+              <select value={sePodium} onChange={(e) => setSePodium(e.target.value)} aria-label="表彰台入れ替えの音">
+                {PODIUM_SE_OPTIONS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+              <button type="button" className="d-set-btn sm" onClick={() => preview('podium')}>▶ 試し聞き</button>
+            </label>
+            <div className="d-set-note">効果音が鳴っている間、音楽の音量は自動で下がります。</div>
+          </div>
+          <div className="d-set-sec">
+            <div className="d-set-label">大型モニター</div>
+            <div className="row wrap">
+              <button type="button" className="d-set-btn" onClick={toggleFull}>全画面にする／やめる</button>
+            </div>
+            <div className="d-set-note">画面の切り替え（表彰台・全員・シリーズ・コース・自動）と表彰は、表彰台の上のボタンでできます。</div>
+          </div>
+          {msg && <div className="d-set-note">{msg}</div>}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -84,6 +189,15 @@ export default function Display() {
   const prev = useRef(null);
   const prevAttempts = useRef(null);
   const musicStopRef = useRef(null);
+  const musicDuckRef = useRef(null);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [podiumFlash, setPodiumFlash] = useState(null);
+  const [seVol, setSeVol] = useState(() => Number(localStorage.getItem('m4wd-se-vol') ?? 0.9));
+  const [seRank, setSeRank] = useState(() => localStorage.getItem('m4wd-se-rank') || 'pirorin');
+  const [sePodium, setSePodium] = useState(() => localStorage.getItem('m4wd-se-podium') || 'fanfare');
+  useEffect(() => { localStorage.setItem('m4wd-se-vol', String(seVol)); }, [seVol]);
+  useEffect(() => { localStorage.setItem('m4wd-se-rank', seRank); }, [seRank]);
+  useEffect(() => { localStorage.setItem('m4wd-se-podium', sePodium); }, [sePodium]);
   const goRef = useRef(() => {});
   const touch = useRef(null);
   const [active, setActive] = useState(true);
@@ -110,39 +224,56 @@ export default function Display() {
     return () => { lock?.release?.(); };
   }, []);
 
-  // 順位の入れ替わりを見つけて盛り上げる
-  useEffect(() => {
-    if (loading || !ev) return;
-    const key = ev.id;
-    if (!prev.current || prev.current.key !== key) { prev.current = { key, ranking }; return; }
-    const changes = diffRanking(prev.current.ranking, ranking);
-    prev.current = { key, ranking };
-    if (!changes.length) return;
-    const top = changes.find((c) => c.rank === 1 && c.type !== 'pb') || changes.find((c) => c.rank <= 3 && c.type !== 'pb') || changes[0];
-    const name = byPlayer[top.playerId]?.name || '';
-    const text = top.type === 'up' ? `${name} が ${formatTime(top.timeMs)} で ${top.rank}位 に ぬいた！`
-      : top.type === 'enter' ? `${name} が ${formatTime(top.timeMs)} で ${top.rank}位 に とうじょう！`
-      : `${name} が じこベスト ${formatTime(top.timeMs)}！`;
-    setBanner({ text, id: Date.now() });
-    if (top.rank <= 3 && top.type !== 'pb') { celebrate(top.rank); setHoldPodium(true); }
-    const t1 = setTimeout(() => setBanner(null), 7000);
-    const t2 = setTimeout(() => setHoldPodium(false), 15000);
-    return () => { clearTimeout(t1); clearTimeout(t2); };
-  }, [ranking]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  // タイムが更新されたら音を鳴らし、表彰台ページに戻る
+  // 順位の入れ替わり・タイム更新を見つけて盛り上げる。
+  // 表彰台（1〜3位）が入れ替わったら派手な音＋アクション多め、
+  // それ以外の順位更新・タイム更新は長めの効果音。どちらも鳴る間 BGM を下げる。
+  const seRef = useRef({});
+  seRef.current = { soundOn, seVol, seRank, sePodium };
   useEffect(() => {
     if (loading || !ev) return;
     const ids = new Set(attempts.filter((a) => a.event_id === ev.id && !a.voided && !a.course_out && a.time_ms != null).map((a) => a.id));
-    if (!prevAttempts.current || prevAttempts.current.key !== ev.id) { prevAttempts.current = { key: ev.id, ids }; return; }
+    if (!prev.current || prev.current.key !== ev.id) {
+      prev.current = { key: ev.id, ranking };
+      prevAttempts.current = { key: ev.id, ids };
+      return;
+    }
+    const changes = diffRanking(prev.current.ranking, ranking);
+    const prevTop = prev.current.ranking.slice(0, 3).map((r) => r.playerId).join(',');
+    const newTop = ranking.slice(0, 3).map((r) => r.playerId).join(',');
+    const podiumChanged = prevTop !== newTop && ranking.length > 0;
     const added = [...ids].some((id) => !prevAttempts.current.ids.has(id));
+    prev.current = { key: ev.id, ranking };
     prevAttempts.current = { key: ev.id, ids };
-    if (!added) return;
-    if (soundOn) playUpdateChime();
-    setHoldPodium(true);
-    const t = setTimeout(() => setHoldPodium(false), 15000);
-    return () => clearTimeout(t);
-  }, [attempts, ev, loading, soundOn]);
+    if (!changes.length && !added) return;
+    const timers = [];
+    if (changes.length) {
+      const top = changes.find((c) => c.rank === 1 && c.type !== 'pb') || changes.find((c) => c.rank <= 3 && c.type !== 'pb') || changes[0];
+      const name = byPlayer[top.playerId]?.name || '';
+      const text = top.type === 'up' ? `${name} が ${formatTime(top.timeMs)} で ${top.rank}位 に ぬいた！`
+        : top.type === 'enter' ? `${name} が ${formatTime(top.timeMs)} で ${top.rank}位 に とうじょう！`
+        : `${name} が じこベスト ${formatTime(top.timeMs)}！`;
+      setBanner({ text, id: Date.now(), big: podiumChanged });
+      timers.push(setTimeout(() => setBanner(null), podiumChanged ? 9000 : 7000));
+      if (podiumChanged) {
+        // 表彰台の入れ替わり: 紙吹雪多め＋入った人の列を光らせて跳ねさせる
+        celebrate(top.rank);
+        timers.push(setTimeout(() => celebrate(top.rank), 450));
+        timers.push(setTimeout(() => celebrate(1), 900));
+        setPodiumFlash({ playerId: top.playerId, rank: top.rank, id: Date.now() });
+        timers.push(setTimeout(() => setPodiumFlash(null), 5000));
+      }
+    }
+    const se = seRef.current;
+    if (se.soundOn) {
+      const ms = podiumChanged ? playPodiumChime(se.sePodium, se.seVol) : playUpdateChime(se.seRank, se.seVol);
+      musicDuckRef.current?.(ms); // 効果音の間、BGM の音量を下げる
+    }
+    if (added || podiumChanged) {
+      setHoldPodium(true);
+      timers.push(setTimeout(() => setHoldPodium(false), 15000));
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [ranking, attempts, ev, loading]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 自動切り替え
   useEffect(() => {
@@ -161,7 +292,7 @@ export default function Display() {
   }, []);
 
   useEffect(() => {
-    if (award === 3) { musicStopRef.current?.(); if (soundOn) playFanfare(); }
+    if (award === 3) { musicStopRef.current?.(); if (soundOn) playFanfare(seRef.current.seVol); }
     if (award === null) stopFanfare();
   }, [award, soundOn]);
   useEffect(() => {
@@ -201,26 +332,35 @@ export default function Display() {
     ? <PhoneListView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} title="ぜんいんの ベストタイム" />
     : <ListView ranking={ranking} byPlayer={byPlayer} photoOf={photoOf} />;
   else body = isPhone
-    ? <PhonePodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} />
-    : <PodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} ev={ev} />;
+    ? <PhonePodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} flash={podiumFlash} />
+    : <PodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} ev={ev} flash={podiumFlash} />;
 
   return (
     <div className={'display-root' + (active ? ' active' : '') + (isPhone ? ' phone' : '')} onPointerMove={wake} onPointerDown={(e) => { wake(); onDown(e); }} onPointerUp={onUp}>
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, ...(isPhone ? { width: 540, height: 960 } : {}) }}>
         {Header}
+        <div className="d-switch">
+          {!isFull && <Link to="/" className="d-home-back" aria-label="ホームにもどる">‹ ホームに もどる</Link>}
+          <div className="d-switch-modes">
+            {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
+            <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
+            <button type="button" onClick={toggleFull}>全画面</button>
+          </div>
+          <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽とモニターの設定"
+            onClick={() => { setSettingsOpen((v) => !v); wake(); }}>⚙ 設定</button>
+        </div>
         {body}
-        {banner && shown !== 'podium' && <div style={{ position: 'absolute', left: 48, right: 48, bottom: 28 }}><div className="d-banner">{banner.text}</div></div>}
+        {banner && shown !== 'podium' && <div style={{ position: 'absolute', left: 48, right: 48, bottom: 28 }}><div className={'d-banner' + (banner.big ? ' big' : '')}>{banner.text}</div></div>}
       </div>
-      {!isFull && <Link to="/input" className="d-back">‹ もどる</Link>}
       {!isFull && <ThemeToggle className="theme-display" />}
       <button type="button" className="d-arrow l" onClick={() => go(-1)} aria-label="まえの画面">‹</button>
       <button type="button" className="d-arrow r" onClick={() => go(1)} aria-label="つぎの画面">›</button>
-      <div className="d-ctrl">
-        {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); }}>{l}</button>)}
-        <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
-        <button type="button" onClick={toggleFull}>全画面</button>
-      </div>
-      <MusicBar soundOn={soundOn} setSoundOn={setSoundOn} registerStop={(fn) => { musicStopRef.current = fn; }} />
+      <MusicBar soundOn={soundOn} setSoundOn={setSoundOn}
+        registerStop={(fn) => { musicStopRef.current = fn; }}
+        registerDuck={(fn) => { musicDuckRef.current = fn; }}
+        open={settingsOpen} onClose={() => setSettingsOpen(false)}
+        seVol={seVol} setSeVol={setSeVol} seRank={seRank} setSeRank={setSeRank}
+        sePodium={sePodium} setSePodium={setSePodium} />
     </div>
   );
 }
@@ -230,7 +370,7 @@ function toggleFull() {
   else document.documentElement.requestFullscreen?.();
 }
 
-function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
+function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev, flash }) {
   const slot = (rank) => ranking.find((r) => r.rank === rank);
   const cfg = {
     1: { ph: [260, 195], nm: 42, tm: 52, h: 190, f: 100 },
@@ -243,7 +383,8 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
     if (!r) return <div key={'empty' + rank} className="pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div></div>;
     const p = byPlayer[r.playerId];
     return (
-      <motion.div key={r.playerId} className="pcol" layout layoutId={'pc-' + r.playerId} transition={spring}>
+      <motion.div key={r.playerId} className={'pcol' + (flash?.playerId === r.playerId ? ' podium-flash' : '')} layout layoutId={'pc-' + r.playerId} transition={spring}>
+        {flash?.playerId === r.playerId && <div className="flash-crown" aria-hidden="true">👑</div>}
         <div style={{ width: c.ph[0], height: c.ph[1] }}><Photo className="ph" url={photoOf(r)} name={p?.name} /></div>
         <div className="nm" style={{ fontSize: c.nm }}>{p?.name}</div>
         {byMachine[r.machineId] && <div className="mn">{byMachine[r.machineId].name}</div>}
@@ -262,7 +403,7 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev }) {
         <section className="podium-wrap" style={{ flex: '0 0 1080px', minWidth: 0 }}>
           <div style={{ height: 64 }}>
             <AnimatePresence>
-              {banner && <motion.div key={banner.id} className="d-banner" initial={{ opacity: 0, y: -30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: [0.96, 1.03, 1] }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5 }}>{banner.text}</motion.div>}
+              {banner && <motion.div key={banner.id} className={'d-banner' + (banner.big ? ' big' : '')} initial={{ opacity: 0, y: -30, scale: 0.9 }} animate={{ opacity: 1, y: 0, scale: [0.96, 1.03, 1] }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.5 }}>{banner.text}</motion.div>}
             </AnimatePresence>
           </div>
           <div className="podium-row">
@@ -471,7 +612,7 @@ function PointsView({ season, year, champions, onYear, byPlayer, byMachine, mach
 }
 
 /* ───── スマホ用モニター（縦長 540×960） ───── */
-function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner }) {
+function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner, flash }) {
   const slot = (rank) => ranking.find((r) => r.rank === rank);
   const cfg = { 1: { ph: [150, 112], nm: 30, tm: 34, h: 104, f: 56 }, 2: { ph: [124, 93], nm: 26, tm: 29, h: 78, f: 44 }, 3: { ph: [124, 93], nm: 26, tm: 29, h: 60, f: 38 } };
   const col = (rank) => {
@@ -479,7 +620,8 @@ function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner }) {
     if (!r) return <div key={'e' + rank} className="pcol phone-pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div></div>;
     const m = byMachine[r.machineId];
     return (
-      <motion.div key={r.playerId} className="pcol phone-pcol" layout transition={spring}>
+      <motion.div key={r.playerId} className={'pcol phone-pcol' + (flash?.playerId === r.playerId ? ' podium-flash' : '')} layout transition={spring}>
+        {flash?.playerId === r.playerId && <div className="flash-crown phone" aria-hidden="true">👑</div>}
         <div style={{ width: c.ph[0], height: c.ph[1] }}><Photo className="ph" url={photoOf(r)} name={byPlayer[r.playerId]?.name} /></div>
         <div className="nm" style={{ fontSize: c.nm }}>{byPlayer[r.playerId]?.name}</div>
         {m && <div className="mn" style={{ fontSize: 17 }}>{m.name}</div>}
@@ -494,7 +636,7 @@ function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner }) {
       <section className="phone-podium">
         <div style={{ height: 46 }}>
           <AnimatePresence>
-            {banner && <motion.div key={banner.id} className="d-banner phone-banner" initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{banner.text}</motion.div>}
+            {banner && <motion.div key={banner.id} className={'d-banner phone-banner' + (banner.big ? ' big' : '')} initial={{ opacity: 0, y: -20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>{banner.text}</motion.div>}
           </AnimatePresence>
         </div>
         <div className="podium-row phone-podium-row">{[2, 1, 3].map(col)}</div>

@@ -130,6 +130,10 @@ const I = {
   plus: <><circle cx="12" cy="12" r="9" /><path d="M12 8v8M8 12h8" /></>,
   // オーバルコース（上から見た形）
   course: <><rect x="2" y="6" width="20" height="12" rx="6" /><rect x="6.5" y="9.5" width="11" height="5" rx="2.5" /><path d="M9 6v3.5M9 14.5V18" /></>,
+  // トロフィー（順位）
+  trophy: <><path d="M7 4h10v5a5 5 0 0 1-10 0z" /><path d="M7 5H4a3 3 0 0 0 3 4M17 5h3a3 3 0 0 1-3 4M12 14v3M8.5 21h7M12 17l-2 4h4z" /></>,
+  // 歯車（設定）
+  gear: <><circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" /></>,
 };
 export const Icon = ({ k, size }) => (
   <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{I[k]}</svg>
@@ -140,7 +144,7 @@ export function BottomNav() {
   const items = [
     ['/', 'home', tx('ホーム', 'ホーム')],
     ['/input', 'time', tx('タイム', 'タイム')],
-    ['/machines', 'car', tx('マシン', 'マシン')],
+    ['/ranking', 'trophy', tx('順位', '順位')],
     // モニターは大型画面用なので一番右に置いて差別化する
     ['/display', 'monitor', tx('モニター', 'モニター')],
   ];
