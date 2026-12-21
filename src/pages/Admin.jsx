@@ -26,7 +26,7 @@ export default function Admin() {
   const toggle = async (a) => { await api.act((b) => b.voidAttempt(a.id, !a.voided)); say(a.voided ? '元に戻しました' : '取り消しました'); };
   return (
     <>
-      <PageHead title="せってい" back="/" />
+      <PageHead title="せってい" back={sessionStorage.getItem("m4wd-admin")==="1" ? "/login" : "/"} />
       <p className="hint">名前や記録を なおしたいときに つかうところだよ。開催の追加・変更は「よてい」の歯車、音楽やモニターの設定はモニター画面の歯車にあるよ。</p>
       <div className="col" style={{ gap: 8 }}>
         <div className="label" style={{ fontSize: 15 }}>名前（変更・候補から消す）</div>

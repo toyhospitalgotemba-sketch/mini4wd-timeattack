@@ -22,8 +22,8 @@ function Guard({ children }) {
   const loc = useLocation();
   if (loading) return <div className="app">
         <ThemeToggle className="theme-fixed" /><p className="hint">よみこみちゅう…</p></div>;
-  if (!me && !meId) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
-  if (!me) return <div className="app">
+  if (!me && !meId && !(loc.pathname==="/admin" && sessionStorage.getItem("m4wd-admin")==="1")) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
+  if (!me && !(loc.pathname==="/admin" && sessionStorage.getItem("m4wd-admin")==="1")) return <div className="app">
         <ThemeToggle className="theme-fixed" /><p className="hint">よみこみちゅう…</p></div>;
   return children;
 }
