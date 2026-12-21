@@ -22,7 +22,6 @@ export default function Login() {
   };
   return (
     <div className="auth login-page">
-      <button type="button" aria-label="管理者" onClick={()=>setAdminOpen(true)} style={{alignSelf:"flex-end",fontSize:28,background:"none",border:"none"}}>⚙️</button>
       <img className="main-logo" src={MAIN_LOGO} alt="ミニ四駆とコースのロゴ" />
       <p className="hint" style={{ textAlign: 'center' }}>じぶんの なまえを えらんで、4けたの ばんごう</p>
       <div className="login-names">
@@ -44,7 +43,7 @@ export default function Login() {
       <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: 'var(--blue)', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
       {adminOpen && (<div className="card" style={{alignItems:"stretch"}}><div className="label" style={{textAlign:"center"}}>管理者の ばんごう</div><PinPad key="admin" onComplete={(pin)=>{ if(pin==="5108"){ sessionStorage.setItem("m4wd-admin","1"); nav("/admin"); } else setErr("ばんごうが ちがうよ"); }} error={err} /><button type="button" className="btn line" onClick={()=>setAdminOpen(false)}>とじる</button></div>)}
       <div className="powered-by">
-        <span>Powered by 御殿場おもちゃ病院</span>
+        <button type="button" aria-label="管理者" onClick={()=>setAdminOpen(true)} style={{fontSize:16,background:"none",border:"none",opacity:0.45,padding:4}}>⚙️</button><span>Powered by 御殿場おもちゃ病院</span>
         <img src={HOSPITAL_LOGO} alt="" width="28" height="28" />
       </div>
     </div>
