@@ -42,7 +42,7 @@ export default function Login() {
       {isDemo && <p className="hint" style={{ textAlign: 'center' }}>デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
       <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
       <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: 'var(--blue)', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
-      {adminOpen && (<div className="card" style={{alignItems:"stretch"}}><div className="label" style={{textAlign:"center"}}>管理者の ばんごう</div><PinPad key="admin" onComplete={(pin)=>{ if(pin==="0821"){ sessionStorage.setItem("m4wd-admin","1"); nav("/admin"); } else setErr("ばんごうが ちがうよ"); }} error={err} /><button type="button" className="btn line" onClick={()=>setAdminOpen(false)}>とじる</button></div>)}
+      {adminOpen && (<div className="card" style={{alignItems:"stretch"}}><div className="label" style={{textAlign:"center"}}>管理者の ばんごう</div><PinPad key="admin" onComplete={(pin)=>{ if(pin==="5108"){ sessionStorage.setItem("m4wd-admin","1"); nav("/admin"); } else setErr("ばんごうが ちがうよ"); }} error={err} /><button type="button" className="btn line" onClick={()=>setAdminOpen(false)}>とじる</button></div>)}
       <div className="powered-by">
         <span>Powered by 御殿場おもちゃ病院</span>
         <img src={HOSPITAL_LOGO} alt="" width="28" height="28" />
