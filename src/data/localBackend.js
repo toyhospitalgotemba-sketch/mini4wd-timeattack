@@ -182,7 +182,7 @@ export function createLocalBackend() {
     async listTracks() {
       const names = ['スタートダッシュ','ストレートフルスロットル','ハイスピードコーナー','ターボチャージ','ジャンプセクション','ゴールラインへ','ナイトサーキット','ライバルバトル','サンデーレース','チャンピオンロード'];
       load(); if (!db.tracks) { db.tracks = names.map((t, i) => ({ id: 'tr' + (i + 1), title: t, url: `/music/track${String(i + 1).padStart(2, '0')}.mp3`, sort: i + 1 })); save(false); }
-      return JSON.parse(JSON.stringify(db.tracks));
+      return JSON.parse(JSON.stringify([...db.tracks].sort((a,b)=>(a.sort||0)-(b.sort||0))));
     },
     async addTrack(file, title) {
       await this.listTracks();
@@ -193,6 +193,7 @@ export function createLocalBackend() {
       return t;
     },
     async deleteTrack(id) { await this.listTracks(); db.tracks = db.tracks.filter((t) => t.id !== id); save(false); },
+    async reorderTracks(ids) { await this.listTracks(); db.tracks.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)); db.tracks.forEach((t,i)=>t.sort=i+1); save(false); },
     async getAdultPin() { load(); return db.adultPin; },
     async resetDemo() { localStorage.removeItem(KEY); localStorage.removeItem(SESSION); load(); save(); },
   };

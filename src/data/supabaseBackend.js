@@ -172,6 +172,7 @@ export function createSupabaseBackend() {
       return unwrap(await sb.from('tracks').insert({ title, url, sort: (last?.[0]?.sort || 0) + 1 }).select().single());
     },
     async deleteTrack(id) { unwrap(await sb.from('tracks').delete().eq('id', id)); },
+    async reorderTracks(ids) { for (let i=0;i<ids.length;i++) unwrap(await sb.from('tracks').update({sort:i+1}).eq('id',ids[i])); },
     async getAdultPin() {
       const { data, error } = await sb.from('app_settings').select('value').eq('key', 'adult_pin').maybeSingle();
       if (error || !data) return null;

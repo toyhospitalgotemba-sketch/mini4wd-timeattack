@@ -62,8 +62,17 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
   const [ducked, setDucked] = useState(false);
   const [vol, setVol] = useState(() => Number(localStorage.getItem('m4wd-vol') ?? 0.6));
   const [msg, setMsg] = useState('');
+  const [durations, setDurations] = useState({});
+  const [current, setCurrent] = useState(0);
+  const [repeat, setRepeat] = useState(() => localStorage.getItem('m4wd-repeat') || 'all');
+  const [shuffle, setShuffle] = useState(() => localStorage.getItem('m4wd-shuffle') === 'on');
   const [upBusy, setUpBusy] = useState(false);
   const t = tracks.length ? tracks[idx % tracks.length] : null;
+  useEffect(() => { localStorage.setItem('m4wd-repeat', repeat); }, [repeat]);
+  useEffect(() => { localStorage.setItem('m4wd-shuffle', shuffle ? 'on' : 'off'); }, [shuffle]);
+  useEffect(() => { tracks.forEach((tr) => { if (durations[tr.id]) return; const a = new Audio(); a.preload='metadata'; a.onloadedmetadata=()=>setDurations((d)=>({...d,[tr.id]:a.duration})); a.src=tr.url; }); }, [tracks]); // eslint-disable-line
+  const fmtDur = (sec) => !sec || !isFinite(sec) ? '--:--' : `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}`;
+  const totalDur = tracks.reduce((sum,tr)=>sum+(durations[tr.id]||0),0);
   useEffect(() => {
     if (ref.current) ref.current.volume = vol * (ducked ? 0.15 : 1);
     localStorage.setItem('m4wd-vol', String(vol));
@@ -72,7 +81,12 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
     const a = ref.current; if (!a || !t) return;
     if (playing && soundOn) a.play().catch(() => setPlaying(false)); else a.pause();
   }, [playing, soundOn, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-  const next = () => setIdx((i) => (i + 1) % tracks.length);
+  const randomIdx = () => tracks.length < 2 ? 0 : (() => { let n; do { n=Math.floor(Math.random()*tracks.length); } while(n===idx%tracks.length); return n; })();
+  const next = () => { if (!tracks.length) return; setIdx(shuffle ? randomIdx() : (idx+1)%tracks.length); setCurrent(0); };
+  const prev = () => { if (!tracks.length) return; if (ref.current && ref.current.currentTime>3) { ref.current.currentTime=0; return; } setIdx(shuffle ? randomIdx() : (idx-1+tracks.length)%tracks.length); setCurrent(0); };
+  const playTrack = (i) => { setIdx(i); setCurrent(0); setPlaying(true); setSoundOn(true); };
+  const onEnded = () => { if (repeat==='one') { if(ref.current){ref.current.currentTime=0; ref.current.play().catch(()=>{});} return; } if (repeat==='off' && !shuffle && idx%tracks.length===tracks.length-1) { setPlaying(false); return; } next(); };
+  const moveTrack = async (i, dir) => { const j=i+dir; if(j<0||j>=tracks.length) return; const ids=tracks.map((tr)=>tr.id); [ids[i],ids[j]]=[ids[j],ids[i]]; const curId=t?.id; await api.act((b)=>b.reorderTracks(ids)); await reloadTracks(); const ni=ids.indexOf(curId); if(ni>=0) setIdx(ni); };
   useEffect(() => { registerStop?.(() => { setPlaying(false); ref.current?.pause(); }); }, [registerStop]);
   useEffect(() => {
     registerDuck?.((ms) => {
@@ -103,7 +117,7 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
   };
   return (
     <>
-      {t && <audio ref={ref} src={t.url} preload="auto" onEnded={next} />}
+      {t && <audio ref={ref} src={t.url} preload="auto" onEnded={onEnded} onTimeUpdate={(e)=>setCurrent(e.currentTarget.currentTime)} onLoadedMetadata={(e)=>setDurations((d)=>({...d,[t.id]:e.currentTarget.duration}))} />}
       {open && (
         <div className="d-settings" role="dialog" aria-label="音楽とモニターの設定">
           <div className="row between">
@@ -121,14 +135,21 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
             <div className="d-set-label">音楽（BGM）{tracks.length ? `　${tracks.length}曲` : ''}</div>
             {tracks.length > 0 ? (
               <>
+                {t && <div className="d-set-note" style={{fontSize:18,fontWeight:800}}>♪ {t.title}　{fmtDur(current)} / {fmtDur(durations[t.id])}</div>}
+                <input type="range" min="0" max={durations[t?.id]||0} step="0.1" value={Math.min(current,durations[t?.id]||0)} onChange={(e)=>{const v=Number(e.target.value); setCurrent(v); if(ref.current) ref.current.currentTime=v;}} aria-label="再生位置" style={{width:'100%'}} />
                 <div className="row wrap">
+                  <button type="button" className="d-set-btn" onClick={prev}>⏮ 前の曲</button>
                   <button type="button" className={'d-set-btn' + (playing && soundOn ? ' on' : '')}
                     onClick={() => { setPlaying((v) => !v); if (!soundOn) setSoundOn(true); }}>
-                    {playing && soundOn ? '❚❚ とめる' : '♪ ながす'}
+                    {playing && soundOn ? '⏸ 一時停止' : '▶ 再生'}
                   </button>
-                  <button type="button" className="d-set-btn" onClick={next}>▶▶ つぎの曲</button>
+                  <button type="button" className="d-set-btn" onClick={next}>⏭ 次の曲</button>
                 </div>
-                {t && <div className="d-set-note">♪ {t.title}</div>}
+                <div className="row wrap">
+                  <button type="button" className={'d-set-btn' + (shuffle ? ' on' : '')} onClick={()=>setShuffle((v)=>!v)}>🔀 ランダム{shuffle?' オン':' オフ'}</button>
+                  <button type="button" className={'d-set-btn' + (repeat!=='off' ? ' on' : '')} onClick={()=>setRepeat(repeat==='off'?'all':repeat==='all'?'one':'off')}>🔁 繰り返し {repeat==='off'?'オフ':repeat==='all'?'全曲':'1曲'}</button>
+                </div>
+                <div className="d-set-note">合計 {tracks.length}曲　{fmtDur(totalDur)}</div>
               </>
             ) : <div className="d-set-note">曲がありません。supabase/add_music.sql を 1回 実行すると、はじめの10曲が入ります。</div>}
             <label className="d-set-row">音楽の音量
@@ -138,9 +159,12 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
             <button type="button" className="d-set-btn" disabled={upBusy} onClick={() => fileRef.current?.click()}>
               {upBusy ? 'アップロード中…' : '＋ mp3 を追加'}
             </button>
-            {tracks.map((tr) => (
-              <div key={tr.id} className="d-set-track">
-                <span>♪ {tr.title}</span>
+            {tracks.map((tr, i) => (
+              <div key={tr.id} className="d-set-track" style={t?.id===tr.id?{outline:'2px solid var(--blue)'}:undefined}>
+                <button type="button" className="d-set-btn sm" onClick={()=>playTrack(i)} aria-label={`${tr.title}を再生`}>{t?.id===tr.id && playing ? '⏸' : '▶'}</button>
+                <span onClick={()=>playTrack(i)} style={{cursor:'pointer'}}>{i+1}. {tr.title}　{fmtDur(durations[tr.id])}</span>
+                <button type="button" className="d-set-btn sm" disabled={i===0} onClick={()=>moveTrack(i,-1)} aria-label="上へ">↑</button>
+                <button type="button" className="d-set-btn sm" disabled={i===tracks.length-1} onClick={()=>moveTrack(i,1)} aria-label="下へ">↓</button>
                 <button type="button" className="d-set-del" onClick={() => delMusic(tr)}>けす</button>
               </div>
             ))}
