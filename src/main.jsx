@@ -5,11 +5,12 @@ import { AppProvider } from './store.jsx';
 import App from './App.jsx';
 import './styles.css';
 
+class ErrorBoundary extends React.Component { constructor(props){super(props); this.state={error:null};} static getDerivedStateFromError(error){return {error};} render(){ if(this.state.error) return <div style={{padding:24,fontSize:18,whiteSpace:'pre-wrap'}}>エラー: {String(this.state.error?.stack||this.state.error)}</div>; return this.props.children; } }
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <AppProvider>
-        <App />
+        <ErrorBoundary><App /></ErrorBoundary>
       </AppProvider>
     </BrowserRouter>
   </React.StrictMode>
