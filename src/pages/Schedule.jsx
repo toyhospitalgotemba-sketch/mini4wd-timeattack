@@ -63,7 +63,7 @@ export default function Schedule() {
   return (
     <>
       <PageHead title="スケジュール" right={(
-        <button type="button" className="gear-btn" aria-label="開催の追加・変更" onClick={() => setGear(true)} style={{ marginRight: 64, display: "flex", alignItems: "center", gap: 4, fontWeight: 800 }}>
+        <button type="button" className="gear-btn" aria-label="開催の追加・変更" onClick={() => setGear(true)} style={{ marginRight: 64, width: "auto", padding: "0 12px", display: "flex", alignItems: "center", gap: 4, fontWeight: 800 }}>
           <Icon k="gear" size={26} />せってい
         </button>
       )} />
