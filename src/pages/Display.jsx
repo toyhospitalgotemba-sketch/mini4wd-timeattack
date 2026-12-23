@@ -117,7 +117,7 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
   };
   return (
     <>
-      {t && <audio ref={ref} src={t.url} preload="auto" onEnded={onEnded} onTimeUpdate={(e)=>setCurrent(e.currentTarget.currentTime)} onLoadedMetadata={(e)=>setDurations((d)=>({...d,[t.id]:e.currentTarget.duration}))} />}
+      {t && <audio ref={ref} src={t.url} preload="auto" onEnded={onEnded} onTimeUpdate={(e)=>{const v=e.currentTarget.currentTime; setCurrent(v);}} onLoadedMetadata={(e)=>{const v=e.currentTarget.duration; setDurations((d)=>({...d,[t.id]:v}));}} />}
       {open && (
         <div className="d-settings" role="dialog" aria-label="音楽とモニターの設定">
           <div className="row between">
