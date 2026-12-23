@@ -84,8 +84,11 @@ export default function Input() {
     <div className="input-page">
       <div className="row between" style={{ alignItems: 'flex-start', paddingRight: 52 }}>
         <div className="col" style={{ gap: 2 }}>
-          <h1 className="title">タイム</h1>
-          <div className="hint">{formatDateShort(ev.event_date)}　{ev.course_name || tx('コース みてい', 'コース未定')}</div>
+          <div className="row" style={{ alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
+            <h1 className="title">タイム</h1>
+            <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.2 }}>{formatDateShort(ev.event_date)}</div>
+          </div>
+          <div className="hint">{ev.course_name || tx('コース みてい', 'コース未定')}</div>
         </div>
         <span className="badge dark" style={{ textAlign: 'center', lineHeight: 1.2, padding: '6px 12px', fontSize: 14 }}>ログイン中<br />{me.name}</span>
       </div>

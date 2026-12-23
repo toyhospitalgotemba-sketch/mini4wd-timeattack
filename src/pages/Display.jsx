@@ -203,9 +203,13 @@ export default function Display() {
   const [active, setActive] = useState(true);
   const [award, setAward] = useState(null); // null | 3 | 2 | 1 | 'done'
   const [isFull, setIsFull] = useState(false);
+  const [pseudoFull, setPseudoFull] = useState(false);
+  const full = isFull || pseudoFull;
+  const toggleFull = async () => { if (pseudoFull) { setPseudoFull(false); return; } if (document.fullscreenElement) { await document.exitFullscreen?.(); return; } try { if (!document.documentElement.requestFullscreen) throw new Error('unsupported'); await document.documentElement.requestFullscreen(); } catch { setPseudoFull(true); } };
   const [soundOn, setSoundOn] = useState(() => localStorage.getItem('m4wd-sound') !== 'off');
   useEffect(() => { localStorage.setItem('m4wd-sound', soundOn ? 'on' : 'off'); }, [soundOn]);
   const [pointsYear, setPointsYear] = useState(null);
+  useEffect(() => { const t=()=>toggleFull(); document.addEventListener('m4wd-toggle-full',t); return ()=>document.removeEventListener('m4wd-toggle-full',t); });
   useEffect(() => { const h = () => setIsFull(!!document.fullscreenElement); document.addEventListener('fullscreenchange', h); return () => document.removeEventListener('fullscreenchange', h); }, []);
   const idle = useRef(null);
   const wake = () => { setActive(true); clearTimeout(idle.current); idle.current = setTimeout(() => setActive(false), 4000); };
@@ -336,15 +340,15 @@ export default function Display() {
     : <PodiumView ranking={ranking} byPlayer={byPlayer} byMachine={byMachine} photoOf={photoOf} banner={banner} ev={ev} flash={podiumFlash} />;
 
   return (
-    <div className={'display-root' + (active ? ' active' : '') + (isPhone ? ' phone' : '')} onPointerMove={wake} onPointerDown={(e) => { wake(); onDown(e); }} onPointerUp={onUp}>
+    <div className={'display-root' + (active ? ' active' : '') + (isPhone ? ' phone' : '') + (pseudoFull ? ' pseudo-full' : '')} onPointerMove={wake} onPointerDown={(e) => { wake(); onDown(e); }} onPointerUp={onUp}>
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, ...(isPhone ? { width: 540, height: 960 } : {}) }}>
         {Header}
         <div className="d-switch">
-          {!isFull && <Link to="/" className="d-home-back" aria-label="ホームにもどる">‹ ホームに もどる</Link>}
+          {!full && <Link to="/" className="d-home-back" aria-label="ホームにもどる">‹ ホームに もどる</Link>}
           <div className="d-switch-modes">
             {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
             <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
-            <button type="button" onClick={toggleFull}>全画面</button>
+            <button type="button" onClick={toggleFull}>{full ? '全画面をやめる' : '全画面'}</button>
           </div>
           <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽とモニターの設定"
             onClick={() => { setSettingsOpen((v) => !v); wake(); }}>⚙ 設定</button>
@@ -352,7 +356,7 @@ export default function Display() {
         {body}
         {banner && shown !== 'podium' && <div style={{ position: 'absolute', left: 48, right: 48, bottom: 28 }}><div className={'d-banner' + (banner.big ? ' big' : '')}>{banner.text}</div></div>}
       </div>
-      {!isFull && <ThemeToggle className="theme-display" />}
+      {!full && <ThemeToggle className="theme-display" />}
       <button type="button" className="d-arrow l" onClick={() => go(-1)} aria-label="まえの画面">‹</button>
       <button type="button" className="d-arrow r" onClick={() => go(1)} aria-label="つぎの画面">›</button>
       <MusicBar soundOn={soundOn} setSoundOn={setSoundOn}
@@ -365,10 +369,7 @@ export default function Display() {
   );
 }
 
-function toggleFull() {
-  if (document.fullscreenElement) document.exitFullscreen?.();
-  else document.documentElement.requestFullscreen?.();
-}
+function toggleFull() { document.dispatchEvent(new Event('m4wd-toggle-full')); }
 
 function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev, flash }) {
   const slot = (rank) => ranking.find((r) => r.rank === rank);

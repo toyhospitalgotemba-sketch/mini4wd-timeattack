@@ -467,3 +467,6 @@ html[data-theme="light"] .pcol.podium-flash .nm { color: var(--blue); }
 @media (max-width: 380px) {
   .login-names > button { max-width: calc((100% - 8px) / 2); }
 }
+
+.display-root.pseudo-full .d-head, .display-root.pseudo-full .d-arrow { display:none !important; }
+.display-root.pseudo-full .stage { height:100% !important; }
