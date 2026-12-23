@@ -70,7 +70,7 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
   const t = tracks.length ? tracks[idx % tracks.length] : null;
   useEffect(() => { localStorage.setItem('m4wd-repeat', repeat); }, [repeat]);
   useEffect(() => { localStorage.setItem('m4wd-shuffle', shuffle ? 'on' : 'off'); }, [shuffle]);
-  useEffect(() => { tracks.forEach((tr) => { if (durations[tr.id]) return; const a = new Audio(); a.preload='metadata'; a.onloadedmetadata=()=>setDurations((d)=>({...d,[tr.id]:a.duration})); a.src=tr.url; }); }, [tracks]); // eslint-disable-line
+  useEffect(() => { if (!open) return; tracks.forEach((tr) => { if (durations[tr.id]) return; const a = new Audio(); a.preload='metadata'; a.onloadedmetadata=()=>setDurations((d)=>({...d,[tr.id]:a.duration})); a.src=tr.url; }); }, [tracks, open]); // eslint-disable-line
   const fmtDur = (sec) => !sec || !isFinite(sec) ? '--:--' : `${Math.floor(sec/60)}:${String(Math.floor(sec%60)).padStart(2,'0')}`;
   const totalDur = tracks.reduce((sum,tr)=>sum+(durations[tr.id]||0),0);
   useEffect(() => {
