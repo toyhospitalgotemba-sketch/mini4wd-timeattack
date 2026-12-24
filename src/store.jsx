@@ -6,7 +6,7 @@ import { todayStr } from './lib/format.js';
 const Ctx = createContext(null);
 export const useApp = () => useContext(Ctx);
 
-const EMPTY = { players: [], machines: [], events: [], attempts: [], rsvps: [] };
+const EMPTY = { players: [], machines: [], events: [], attempts: [], rsvps: [], raceSessions: [] };
 
 export function AppProvider({ children }) {
   const [data, setData] = useState(EMPTY);

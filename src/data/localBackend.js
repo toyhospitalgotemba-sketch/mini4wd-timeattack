@@ -116,7 +116,7 @@ export function createLocalBackend() {
       return p;
     },
     async signOut() { localStorage.removeItem(SESSION); listeners.forEach((cb) => cb()); },
-    async loadAll() { load(); const { players, machines, events, attempts, rsvps } = db; return JSON.parse(JSON.stringify({ players, machines, events, attempts, rsvps })); },
+    async loadAll() { load(); const { players, machines, events, attempts, rsvps, raceSessions = [] } = db; return JSON.parse(JSON.stringify({ players, machines, events, attempts, rsvps, raceSessions })); },
     subscribe(cb) { listeners.add(cb); return () => listeners.delete(cb); },
 
     async addAttempt({ eventId, playerId, machineId, timeMs, courseOut, enteredBy }) {
@@ -125,6 +125,17 @@ export function createLocalBackend() {
       db.attempts.push(a); save(); return a;
     },
     async voidAttempt(id, voided) { load(); const a = find(db.attempts, id); if (a) a.voided = voided; save(); },
+    async createRaceSession({ eventId, playerId }) {
+      load(); db.raceSessions = db.raceSessions || [];
+      const s = { id: uid(), event_id: eventId || null, player_id: playerId, status: 'armed', time_ms: null, created_at: now(), updated_at: now() };
+      db.raceSessions.push(s); save(); return s;
+    },
+    async updateRaceSession(id, patch) {
+      load(); db.raceSessions = db.raceSessions || [];
+      const s = find(db.raceSessions, id);
+      if (s) Object.assign(s, patch, { updated_at: now() });
+      save(); return s;
+    },
     // 名前変更: 過去の記録は player_id でつながっているので、そのまま新しい名前で表示される。
     // login_name に元の名前を残し、ログイン（名前から作るID）が変わらないようにする。
     async renamePlayer(id, name) {

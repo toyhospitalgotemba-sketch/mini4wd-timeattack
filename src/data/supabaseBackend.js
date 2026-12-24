@@ -4,7 +4,7 @@ const URL = import.meta.env.VITE_SUPABASE_URL;
 const KEY = import.meta.env.VITE_SUPABASE_ANON_KEY;
 export const supabaseEnabled = Boolean(URL && KEY);
 
-const TABLES = ['players', 'machines', 'events', 'attempts', 'event_rsvps'];
+const TABLES = ['players', 'machines', 'events', 'attempts', 'event_rsvps', 'race_sessions'];
 
 async function emailFor(name) {
   const bytes = new TextEncoder().encode(name.trim().normalize('NFKC'));
@@ -76,10 +76,11 @@ export function createSupabaseBackend() {
     async signOut() { await sb.auth.signOut(); },
 
     async loadAll() {
-      const [players, machines, events, attempts, rsvps] = await Promise.all([
+      const [players, machines, events, attempts, rsvps, raceSessions] = await Promise.all([
         fetchAll('players'), fetchAll('machines'), fetchAll('events', 'event_date'), fetchAll('attempts'), fetchAll('event_rsvps', null),
+        fetchAll('race_sessions').catch(() => []),
       ]);
-      return { players, machines, events, attempts, rsvps };
+      return { players, machines, events, attempts, rsvps, raceSessions };
     },
     subscribe(cb) {
       let ch = sb.channel('m4wd-all');
@@ -96,6 +97,19 @@ export function createSupabaseBackend() {
     },
     async voidAttempt(id, voided) {
       unwrap(await sb.from('attempts').update({ voided }).eq('id', id));
+    },
+    // スタート画面とカメラ画面の連携。supabase/add_race_sessions.sql の実行が必要。
+    async createRaceSession({ eventId, playerId }) {
+      const { data, error } = await sb.from('race_sessions')
+        .insert({ event_id: eventId || null, player_id: playerId, status: 'armed' }).select().single();
+      if (error) throw new Error('連携の準備ができていません。supabase/add_race_sessions.sql を実行してください');
+      return data;
+    },
+    async updateRaceSession(id, patch) {
+      const row = { ...patch, updated_at: new Date().toISOString() };
+      const { data, error } = await sb.from('race_sessions').update(row).eq('id', id).select().single();
+      if (error) throw new Error('連携の準備ができていません。supabase/add_race_sessions.sql を実行してください');
+      return data;
     },
     // 名前変更・候補から消す。supabase/add_name_management.sql の実行が必要。
     async renamePlayer(id, name) {
