@@ -130,6 +130,7 @@ export default function Input() {
       </div>
 
       <button type="button" className="btn out big courseout-btn" disabled={busy || !ev} onClick={() => request('out')}>⚠ コースアウト</button>
+      <Link to="/camera" className="btn line big">カメラで はかる（試作）</Link>
       <ModeToggle />
 
       {sheet && (

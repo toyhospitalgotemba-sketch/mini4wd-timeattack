@@ -16,6 +16,7 @@ import Admin from './pages/Admin.jsx';
 import Display from './pages/Display.jsx';
 import Course from './pages/Course.jsx';
 import Ranking from './pages/Ranking.jsx';
+import CameraTimer from './pages/CameraTimer.jsx';
 
 function Guard({ children }) {
   const { me, loading, meId } = useApp();
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/rules" element={<Rules />} />
           <Route path="/" element={<Guard><Home /></Guard>} />
           <Route path="/input" element={<Guard><Input /></Guard>} />
+          <Route path="/camera" element={<Guard><CameraTimer /></Guard>} />
           <Route path="/ranking" element={<Guard><Ranking /></Guard>} />
           <Route path="/course" element={<Guard><Course /></Guard>} />
           <Route path="/schedule" element={<Guard><Schedule /></Guard>} />
