@@ -47,7 +47,7 @@ const yearOf = (ev) => Number(String(ev.event_date).slice(0, 4));
  */
 export function seasonStandings(events, attempts, year, bestN = BEST_N) {
   const evs = events
-    .filter((e) => yearOf(e) === year && eventHasResults(attempts, e.id))
+    .filter((e) => !e.is_demo && yearOf(e) === year && eventHasResults(attempts, e.id))
     .sort((a, b) => (a.event_date < b.event_date ? -1 : a.event_date > b.event_date ? 1 : 0));
   const build = (list) => {
     const per = new Map(); // playerId -> {eventId: {points, rank}}
@@ -93,7 +93,7 @@ export function seasonStandings(events, attempts, year, bestN = BEST_N) {
  * 戻り値: [{ year, playerId, total }]
  */
 export function seasonChampions(events, attempts) {
-  const years = [...new Set(events.filter((e) => eventHasResults(attempts, e.id)).map(yearOf))].sort((a, b) => b - a);
+  const years = [...new Set(events.filter((e) => !e.is_demo && eventHasResults(attempts, e.id)).map(yearOf))].sort((a, b) => b - a);
   return years.map((year) => {
     const top = seasonStandings(events, attempts, year).rows[0];
     return top ? { year, playerId: top.playerId, total: top.total } : null;

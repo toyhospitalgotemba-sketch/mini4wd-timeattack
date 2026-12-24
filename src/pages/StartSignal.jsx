@@ -17,7 +17,7 @@ export default function StartSignal() {
   const [busy, setBusy] = useState(false);
   const timers = useRef([]);
 
-  const visible = players.filter((p) => !p.hidden);
+  const visible = players.filter((p) => !p.hidden && (ev?.is_demo ? true : !p.is_demo));
   const session = raceSessions.find((s) => s.id === sessionId);
   const status = session?.status;
 
@@ -67,7 +67,7 @@ export default function StartSignal() {
     const name = newName.trim();
     if (!name) return;
     try {
-      const p = await api.act((b) => b.createGuest(name));
+      const p = await api.act((b) => b.createGuest(name, !!ev?.is_demo));
       setNewName(''); setAdding(false); setWho(p.id);
     } catch (e) { say(e.message); }
   };

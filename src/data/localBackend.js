@@ -152,10 +152,10 @@ export function createLocalBackend() {
       if (!p) throw new Error('その人が みつからないよ');
       p.hidden = !!hidden; save(); return p;
     },
-    async createGuest(name) {
+    async createGuest(name, isDemo = false) {
       load(); name = name.trim();
       if (db.players.some((p) => p.name === name)) throw new Error('この なまえは もう います');
-      const p = { id: uid(), user_id: null, name, is_guest: true, created_by: 'demo', created_at: now() };
+      const p = { id: uid(), user_id: null, name, is_guest: true, is_demo: !!isDemo, created_by: 'demo', created_at: now() };
       db.players.push(p); save(); return p;
     },
     async createMachine(m) {

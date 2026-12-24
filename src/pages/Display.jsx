@@ -501,9 +501,11 @@ function CourseCard({ ev }) {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
         <div style={{ fontSize: 22, color: '#c4cff0' }}>きょうの コース</div>
         <div style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.15 }}>{ev.course_name || 'コース みてい'}</div>
-        {(ev.course_url || COURSE_PAGE_URL) && <div style={{ fontSize: 20, color: '#c4cff0' }}>QRを よみとって 見る</div>}
       </div>
-      {(ev.course_url || COURSE_PAGE_URL) && <div style={{ background: '#fff', borderRadius: 8, padding: 4, flex: 'none' }}><QrImage text={ev.course_url || COURSE_PAGE_URL} size={120} /></div>}
+      <div style={{ background: '#fff', borderRadius: 8, padding: 4, flex: 'none', textAlign: 'center' }}>
+        <QrImage text="https://mini4wd-timeattack.toyhospital-gotemba.workers.dev/" size={120} />
+        <div style={{ fontSize: 15, fontWeight: 800, color: '#0f1b3d' }}>アプリはこちら</div>
+      </div>
     </div>
   );
 }
@@ -526,8 +528,8 @@ function CourseView({ ev, phone }) {
       <aside className="course-side">
         <div className="course-name">{name}</div>
         {!ev?.course_url && <div className="course-length">{COURSE_LENGTH}</div>}
-        {url && <div className="course-qr"><QrImage text={url} size={phone ? 150 : 260} /></div>}
-        <div className="course-hint">QRを よみとると<br />スマホで このコースが開くよ</div>
+        <div className="course-qr"><QrImage text="https://mini4wd-timeattack.toyhospital-gotemba.workers.dev/" size={phone ? 150 : 260} /></div>
+        <div className="course-hint">QRを よみとると<br />スマホで アプリが開くよ</div>
         {url && (showPage
           ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>‹ コース図に もどる</button>
           : <button type="button" className="course-open" onClick={() => setShowPage(true)}>ページを開く</button>)}

@@ -133,9 +133,15 @@ export function createSupabaseBackend() {
       }
       return data;
     },
-    async createGuest(name) {
+    async createGuest(name, isDemo = false) {
       const { data: { user } } = await sb.auth.getUser();
-      return unwrap(await sb.from('players').insert({ name: name.trim(), is_guest: true, created_by: user.id }).select().single());
+      const row = { name: name.trim(), is_guest: true, created_by: user.id };
+      if (isDemo) row.is_demo = true;
+      const { data, error } = await sb.from('players').insert(row).select().single();
+      if (error && isDemo && /is_demo|column/i.test(error.message)) {
+        throw new Error('デモの準備ができていません。supabase/add_demo_race.sql を実行してください');
+      }
+      return unwrap({ data, error });
     },
     async createMachine(m) {
       return unwrap(await sb.from('machines').insert({

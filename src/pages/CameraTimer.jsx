@@ -129,7 +129,7 @@ export default function CameraTimer() {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   const sec = (elapsed / 1000).toFixed(2);
-  const visible = [me.id, ...players.filter((p) => p.id !== me.id && !p.hidden).map((p) => p.id)];
+  const visible = [me.id, ...players.filter((p) => p.id !== me.id && !p.hidden && (ev?.is_demo ? true : !p.is_demo)).map((p) => p.id)];
 
   return (
     <div className="col" style={{ gap: 14 }}>
