@@ -371,6 +371,11 @@ export default function Display() {
   const Header = (
     <header className="d-head">
       <div className="row" style={{ gap: 20 }}>
+        {!full && (
+          <Link to="/" aria-label="ホーム" style={{ width: 88, height: 88, borderRadius: 18, overflow: 'hidden', display: 'block', flex: 'none' }}>
+            <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
+          </Link>
+        )}
         {ev?.is_live && <span className="d-live">LIVE</span>}
         <h1>{({ podium: '表彰台', list: '全員', points: `${year}年シリーズ`, course: 'コース' })[shown] || '表彰台'}</h1>
       </div>
@@ -399,11 +404,6 @@ export default function Display() {
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, ...(isPhone ? { width: 540, height: 960 } : {}) }}>
         {Header}
         <div className="d-switch">
-          {!full && (
-            <Link to="/" aria-label="ホーム" style={{ width: 104, height: 104, borderRadius: 20, overflow: 'hidden', display: 'block', flex: 'none' }}>
-              <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
-            </Link>
-          )}
           <div className="d-switch-modes">
             {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
             <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰式' : '表彰式をとじる'}</button>

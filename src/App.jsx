@@ -73,7 +73,7 @@ export default function App() {
       : SWIPE_PAGES[(idx + SWIPE_PAGES.length - 1) % SWIPE_PAGES.length];
     nav(next);
   };
-  const hideNav = ['/login', '/signup', '/display'].includes(loc.pathname);
+  const hideNav = ['/login', '/signup', '/display', '/ranking'].includes(loc.pathname);
   if (loc.pathname === '/display') return <Display />;
   return (
     <>
