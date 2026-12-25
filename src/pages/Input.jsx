@@ -89,6 +89,7 @@ export default function Input() {
             <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.2 }}>{formatDateShort(ev.event_date)}</div>
           </div>
           <div className="hint">{ev.course_name || tx('コース みてい', 'コース未定')}</div>
+          <Link to="/rules" className="btn line sm" style={{ alignSelf: 'flex-start', marginTop: 6 }}>ルール</Link>
         </div>
         <span className="badge dark" style={{ textAlign: 'center', lineHeight: 1.2, padding: '6px 12px', fontSize: 14 }}>ログイン中<br />{me.name}</span>
       </div>

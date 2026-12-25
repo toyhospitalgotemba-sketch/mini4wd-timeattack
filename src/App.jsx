@@ -1,6 +1,6 @@
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { useApp } from './store.jsx';
-import { BottomNav, ThemeToggle } from './components/ui.jsx';
+import { ThemeToggle } from './components/ui.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 import Home from './pages/Home.jsx';
@@ -48,11 +48,16 @@ function OrganizerGuard({ children, needsLogin = false }) {
 export default function App() {
   const { error, isDemo } = useApp();
   const loc = useLocation();
-  const hideNav = ['/login', '/signup', '/display', '/start'].includes(loc.pathname);
+  const hideNav = ['/login', '/signup', '/display'].includes(loc.pathname);
   if (loc.pathname === '/display') return <Display />;
   return (
     <>
-      <div className="app" style={loc.pathname === '/start' ? { maxWidth: 'none', paddingBottom: 16 } : undefined}>
+      {!hideNav && (
+        <Link to="/" aria-label="ホーム" style={{ position: 'fixed', top: 10, left: 10, zIndex: 60, width: 44, height: 44, borderRadius: 10, overflow: 'hidden', display: 'block', boxShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
+          <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
+        </Link>
+      )}
+      <div className="app" style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '64px 16px 16px' } : { padding: '64px 16px 24px' }}>
         <ThemeToggle className="theme-fixed" />
         {isDemo && <div className="demo">デモモード：このブラウザの中だけに保存されます（Supabase未設定）</div>}
         {error && <div className="err">データを よみこめません: {error}</div>}
@@ -79,7 +84,6 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
-      {!hideNav && <BottomNav />}
     </>
   );
 }

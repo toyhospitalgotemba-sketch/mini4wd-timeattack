@@ -13,6 +13,11 @@ import { PODIUM_SE_OPTIONS, RANK_SE_OPTIONS, playFanfare, playPodiumChime, playU
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
+const MEDAL_BG = [
+  'linear-gradient(180deg, #ffe98a 0%, #ffc928 18%, #e8a90c 55%, #b97e04 100%)',
+  'linear-gradient(180deg, #f4f7fb 0%, #c9d1de 18%, #9aa7ba 55%, #6f7d92 100%)',
+  'linear-gradient(180deg, #f6c79b 0%, #e0955a 18%, #c06a2e 55%, #8a4a1c 100%)',
+];
 const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', 'シリーズ'], ['course', 'コース'], ['auto', '自動']];
 const VIEWS = ['podium', 'list', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
@@ -384,7 +389,11 @@ export default function Display() {
       <div className="stage" style={{ transform: `translate(-50%, -50%) scale(${scale})`, ...(isPhone ? { width: 540, height: 960 } : {}) }}>
         {Header}
         <div className="d-switch">
-          {!full && <Link to="/" className="d-home-back" aria-label="ホームにもどる">‹ ホームに もどる</Link>}
+          {!full && (
+            <Link to="/" aria-label="ホーム" style={{ width: 52, height: 52, borderRadius: 12, overflow: 'hidden', display: 'block', flex: 'none' }}>
+              <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
+            </Link>
+          )}
           <div className="d-switch-modes">
             {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
             <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
@@ -394,6 +403,10 @@ export default function Display() {
             onClick={() => { setSettingsOpen((v) => !v); wake(); }}>⚙ 設定</button>
         </div>
         {body}
+        <div style={{ position: 'absolute', right: 18, bottom: 18, zIndex: 6, background: '#fff', borderRadius: 14, padding: 10, textAlign: 'center' }}>
+          <QrImage text="https://mini4wd-timeattack.toyhospital-gotemba.workers.dev/" size={isPhone ? 110 : 150} />
+          <div style={{ fontSize: isPhone ? 15 : 19, fontWeight: 800, color: '#0b2a5b', marginTop: 4 }}>アプリはこちら</div>
+        </div>
         {race && (
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, background: 'rgba(5,10,30,0.88)', zIndex: 5, textAlign: 'center', padding: 40 }}>
             <div style={{ fontSize: isPhone ? 40 : 72, fontWeight: 800, color: '#fff' }}>
@@ -452,7 +465,7 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev, flash }
   const renderCol = (rank) => {
     const r = slot(rank);
     const c = cfg[rank];
-    if (!r) return <div key={'empty' + rank} className="pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div></div>;
+    if (!r) return <div key={'empty' + rank} className="pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div></div>;
     const p = byPlayer[r.playerId];
     return (
       <motion.div key={r.playerId} className={'pcol' + (flash?.playerId === r.playerId ? ' podium-flash' : '')} layout layoutId={'pc-' + r.playerId} transition={spring}>
@@ -464,7 +477,7 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev, flash }
           <div className="mdetail">{machineDetail(byMachine[r.machineId]).map((s, i) => <div key={i}>{s}</div>)}</div>
         )}
         <div className="tm" style={{ fontSize: c.tm, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
-        <div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div>
+        <div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div>
       </motion.div>
     );
   };
@@ -530,7 +543,7 @@ function AwardView({ ranking, byPlayer, byMachine, photoOf, step, phone }) {
                   </motion.div>
                 )}
               </AnimatePresence>
-              <div className="blk" style={{ height: h, background: MEDAL[rank - 1], fontSize: phone ? 64 : rank === 1 ? 140 : 100, opacity: show ? 1 : 0.25 }}>{rank}</div>
+              <div className="blk" style={{ height: h, background: MEDAL_BG[rank - 1], fontSize: phone ? 64 : rank === 1 ? 140 : 100, opacity: show ? 1 : 0.25 }}>{rank}</div>
             </div>
           );
         })}
@@ -691,7 +704,7 @@ function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner, flash 
   const cfg = { 1: { ph: [150, 112], nm: 30, tm: 34, h: 104, f: 56 }, 2: { ph: [124, 93], nm: 26, tm: 29, h: 78, f: 44 }, 3: { ph: [124, 93], nm: 26, tm: 29, h: 60, f: 38 } };
   const col = (rank) => {
     const r = slot(rank); const c = cfg[rank];
-    if (!r) return <div key={'e' + rank} className="pcol phone-pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div></div>;
+    if (!r) return <div key={'e' + rank} className="pcol phone-pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div></div>;
     const m = byMachine[r.machineId];
     return (
       <motion.div key={r.playerId} className={'pcol phone-pcol' + (flash?.playerId === r.playerId ? ' podium-flash' : '')} layout transition={spring}>
@@ -701,7 +714,7 @@ function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner, flash 
         {m && <div className="mn" style={{ fontSize: 17 }}>{m.name}</div>}
         {machineDetail(m).length > 0 && <div className="mdetail phone">{machineDetail(m).map((s, i) => <div key={i}>{s}</div>)}</div>}
         <div className="tm" style={{ fontSize: c.tm, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
-        <div className="blk" style={{ height: c.h, background: MEDAL[rank - 1], fontSize: c.f }}>{rank}</div>
+        <div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div>
       </motion.div>
     );
   };
