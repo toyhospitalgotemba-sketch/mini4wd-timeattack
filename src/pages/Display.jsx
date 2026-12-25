@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { AnimatePresence, LayoutGroup, motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
 import { useApp } from '../store.jsx';
@@ -355,7 +355,17 @@ export default function Display() {
   const go = (dir) => { const i = VIEWS.indexOf(shown); setMode(VIEWS[(i + dir + VIEWS.length) % VIEWS.length]); setHoldPodium(false); wake(); };
   goRef.current = go;
   const onDown = (e) => { if (e.target.closest('button, input, a')) { touch.current = null; return; } touch.current = { x: e.clientX, y: e.clientY }; };
-  const onUp = (e) => { const t0 = touch.current; touch.current = null; if (!t0) return; const dx = e.clientX - t0.x, dy = e.clientY - t0.y; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1); };
+  const nav = useNavigate();
+  const loc = useLocation();
+  const onUp = (e) => {
+    const t0 = touch.current; touch.current = null; if (!t0) return;
+    const dx = e.clientX - t0.x, dy = e.clientY - t0.y;
+    if (loc.pathname === '/ranking' && Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.5) {
+      nav(dy < 0 ? '/schedule' : '/input');
+      return;
+    }
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1);
+  };
   const photoOf = (r) => byMachine[r.machineId]?.photo_url || null;
 
   const Header = (
