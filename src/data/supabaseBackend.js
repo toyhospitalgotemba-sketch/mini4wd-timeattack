@@ -162,6 +162,7 @@ export function createSupabaseBackend() {
         event_date: ev.event_date, time_text: ev.time_text || '', place: ev.place || '', course_name: ev.course_name || '',
         course_url: ev.course_url || null, course_image_url: ev.course_image_url || null,
       };
+      if (ev.is_demo) row.is_demo = true;
       if (ev.id) return unwrap(await sb.from('events').update(row).eq('id', ev.id).select().single());
       return unwrap(await sb.from('events').insert(row).select().single());
     },

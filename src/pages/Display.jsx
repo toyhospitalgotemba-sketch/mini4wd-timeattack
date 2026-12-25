@@ -204,7 +204,7 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
 
 export default function Display() {
   const { events, attempts, machines, byPlayer, byMachine, liveEvent, loading } = useApp();
-  const [sp] = useSearchParams();
+  const [sp, setSp] = useSearchParams();
   const { scale, isPhone } = useStageScale();
   const [mode, setMode] = useState(sp.get('mode') || 'podium');
   const [autoIdx, setAutoIdx] = useState(0);
@@ -214,7 +214,7 @@ export default function Display() {
   const prevAttempts = useRef(null);
   const musicStopRef = useRef(null);
   const musicDuckRef = useRef(null);
-  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(() => sp.get('settings') === '1');
   const [podiumFlash, setPodiumFlash] = useState(null);
   const [seVol, setSeVol] = useState(() => Number(localStorage.getItem('m4wd-se-vol') ?? 0.9));
   const [seRank, setSeRank] = useState(() => localStorage.getItem('m4wd-se-rank') || 'pirorin');
@@ -386,7 +386,7 @@ export default function Display() {
       <MusicBar soundOn={soundOn} setSoundOn={setSoundOn}
         registerStop={(fn) => { musicStopRef.current = fn; }}
         registerDuck={(fn) => { musicDuckRef.current = fn; }}
-        open={settingsOpen} onClose={() => setSettingsOpen(false)}
+        open={settingsOpen} onClose={() => { setSettingsOpen(false); if (sp.get('settings')) { const next = new URLSearchParams(sp); next.delete('settings'); setSp(next, { replace: true }); } }}
         seVol={seVol} setSeVol={setSeVol} seRank={seRank} setSeRank={setSeRank}
         sePodium={sePodium} setSePodium={setSePodium} />
     </div>

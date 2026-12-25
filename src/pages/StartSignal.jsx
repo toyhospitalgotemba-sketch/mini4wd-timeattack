@@ -91,7 +91,7 @@ export default function StartSignal() {
           <h1 className="title">スタート</h1>
           <div className="hint">{ev ? `${formatDateShort(ev.event_date)}　${ev.course_name || 'コース みてい'}` : 'かいさいが まだ ないよ'}</div>
         </div>
-        <Link to="/input" className="btn line sm">タイムに もどる</Link>
+        <Link to="/organizer" className="btn line sm">主催者ページ</Link>
       </div>
 
       <div className="col">

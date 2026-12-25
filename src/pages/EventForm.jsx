@@ -39,16 +39,16 @@ export default function EventForm() {
         if (image instanceof Blob) img = await b.uploadImage(image, 'courses');
         return b.saveEvent({ ...(ex ? { id: ex.id } : {}), ...f, course_url: f.course_url.trim() || null, course_image_url: img || null });
       });
-      nav(`/events/${saved.id}`, { replace: true });
+      nav('/organizer', { replace: true });
     } catch (e) { setMsg(e.message); } finally { setBusy(false); }
   };
   const remove = async () => {
     if (!window.confirm('この開催と、記録もぜんぶ消えます。いいですか？')) return;
-    await api.act((b) => b.deleteEvent(ex.id)); nav('/schedule', { replace: true });
+    await api.act((b) => b.deleteEvent(ex.id)); nav('/organizer', { replace: true });
   };
   return (
     <>
-      <PageHead title={ex ? '開催の変更' : '開催の追加'} back="" />
+      <PageHead title={ex ? '開催の変更' : '開催の追加'} back="/organizer" />
       <div className="grid2">
         <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="d">日付</label><input id="d" type="date" className="field sm" value={f.event_date} onChange={set('event_date')} /></div>
         <div className="col"><label className="label" style={{ fontSize: 15 }} htmlFor="t">時間</label><input id="t" className="field sm" value={f.time_text} onChange={set('time_text')} placeholder="9:00〜11:30" /></div>

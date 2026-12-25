@@ -174,7 +174,7 @@ export function createLocalBackend() {
     async deleteMachine(id) { load(); db.machines = db.machines.filter((m) => m.id !== id); save(); },
     async saveEvent(ev) {
       load();
-      const row = { event_date: ev.event_date, time_text: ev.time_text || '', place: ev.place || '', course_name: ev.course_name || '', course_url: ev.course_url || null, course_image_url: ev.course_image_url || null };
+      const row = { event_date: ev.event_date, time_text: ev.time_text || '', place: ev.place || '', course_name: ev.course_name || '', course_url: ev.course_url || null, course_image_url: ev.course_image_url || null, is_demo: !!ev.is_demo };
       if (ev.id) { Object.assign(find(db.events, ev.id), row); save(); return find(db.events, ev.id); }
       const e = { id: uid(), ...row, is_live: false, created_at: now() };
       db.events.push(e); save(); return e;

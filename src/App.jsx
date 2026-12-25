@@ -18,15 +18,30 @@ import Course from './pages/Course.jsx';
 import Ranking from './pages/Ranking.jsx';
 import CameraTimer from './pages/CameraTimer.jsx';
 import StartSignal from './pages/StartSignal.jsx';
+import Organizer from './pages/Organizer.jsx';
+import { hasAdminSession } from './lib/adminSession.js';
+
+function Loading() {
+  return <div className="app"><ThemeToggle className="theme-fixed" /><p className="hint">よみこみちゅう…</p></div>;
+}
 
 function Guard({ children }) {
   const { me, loading, meId } = useApp();
   const loc = useLocation();
-  if (loading) return <div className="app">
-        <ThemeToggle className="theme-fixed" /><p className="hint">よみこみちゅう…</p></div>;
-  if (!me && !meId && !(loc.pathname==="/admin" && sessionStorage.getItem("m4wd-admin")==="1")) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
-  if (!me && !(loc.pathname==="/admin" && sessionStorage.getItem("m4wd-admin")==="1")) return <div className="app">
-        <ThemeToggle className="theme-fixed" /><p className="hint">よみこみちゅう…</p></div>;
+  if (loading) return <Loading />;
+  if (!me && !meId) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
+  if (!me) return <Loading />;
+  return children;
+}
+
+// 主催者だけの設定画面。管理者番号を通っていない場合は主催者ページへ戻す。
+function OrganizerGuard({ children, needsLogin = false }) {
+  const { me, loading, meId } = useApp();
+  const loc = useLocation();
+  if (loading) return <Loading />;
+  if (!hasAdminSession()) return <Navigate to="/organizer" state={{ from: loc.pathname }} replace />;
+  if (needsLogin && !me && !meId) return <Navigate to="/login" state={{ from: loc.pathname }} replace />;
+  if (needsLogin && !me) return <Loading />;
   return children;
 }
 
@@ -47,19 +62,20 @@ export default function App() {
           <Route path="/rules" element={<Rules />} />
           <Route path="/" element={<Guard><Home /></Guard>} />
           <Route path="/input" element={<Guard><Input /></Guard>} />
-          <Route path="/camera" element={<Guard><CameraTimer /></Guard>} />
-          <Route path="/start" element={<Guard><StartSignal /></Guard>} />
+          <Route path="/camera" element={<OrganizerGuard needsLogin><CameraTimer /></OrganizerGuard>} />
+          <Route path="/start" element={<OrganizerGuard needsLogin><StartSignal /></OrganizerGuard>} />
           <Route path="/ranking" element={<Guard><Ranking /></Guard>} />
           <Route path="/course" element={<Guard><Course /></Guard>} />
           <Route path="/schedule" element={<Guard><Schedule /></Guard>} />
-          <Route path="/events/new" element={<Guard><EventForm /></Guard>} />
+          <Route path="/events/new" element={<OrganizerGuard><EventForm /></OrganizerGuard>} />
           <Route path="/events/:id" element={<Guard><EventDetail /></Guard>} />
-          <Route path="/events/:id/edit" element={<Guard><EventForm /></Guard>} />
+          <Route path="/events/:id/edit" element={<OrganizerGuard><EventForm /></OrganizerGuard>} />
           <Route path="/machines" element={<Guard><Machines /></Guard>} />
           <Route path="/machines/new" element={<Guard><MachineForm /></Guard>} />
           <Route path="/machines/:id" element={<Guard><MachineDetail /></Guard>} />
           <Route path="/machines/:id/edit" element={<Guard><MachineForm /></Guard>} />
-          <Route path="/admin" element={<Guard><Admin /></Guard>} />
+          <Route path="/organizer" element={<Organizer />} />
+          <Route path="/admin" element={<OrganizerGuard><Admin /></OrganizerGuard>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
