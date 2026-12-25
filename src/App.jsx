@@ -83,7 +83,7 @@ export default function App() {
         </Link>
       )}
       <div className="app" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '108px 16px 16px' } : { padding: '108px 16px 24px' }}>
-        <ThemeToggle className="theme-fixed" />
+        {loc.pathname !== '/ranking' && <ThemeToggle className="theme-fixed" />}
         {isDemo && <div className="demo">デモモード：このブラウザの中だけに保存されます（Supabase未設定）</div>}
         {error && <div className="err">データを よみこめません: {error}</div>}
         <Routes>
