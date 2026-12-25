@@ -39,9 +39,9 @@ export default function Home() {
   return (
     <div className="home-page">
       <div className="row between" style={{ paddingRight: 52 }}>
-        <div className="hint" style={{ minWidth: 0 }}>
+        <div className="hint" style={{ minWidth: 0, fontSize: 22, fontWeight: 800, lineHeight: 1.35 }}>
           {ev
-            ? <>{formatDateShort(ev.event_date)}　{ev.place}　{ev.course_name} {when && <span className="badge">{when}</span>}</>
+            ? <>{formatDateShort(ev.event_date)}　{ev.place}<br />{ev.course_name} {when && <span className="badge" style={{ fontSize: 18, padding: '4px 14px' }}>{when}</span>}</>
             : tx('まだ かいさいが ないよ', '開催が登録されていません')}
         </div>
         <div className="row" style={{ gap: 10, flex: 'none' }}>

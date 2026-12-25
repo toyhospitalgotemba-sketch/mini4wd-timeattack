@@ -53,11 +53,11 @@ export default function App() {
   return (
     <>
       {!hideNav && (
-        <Link to="/" aria-label="ホーム" style={{ position: 'fixed', top: 10, left: 10, zIndex: 60, width: 44, height: 44, borderRadius: 10, overflow: 'hidden', display: 'block', boxShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
+        <Link to="/" aria-label="ホーム" style={{ position: 'fixed', top: 10, left: 10, zIndex: 60, width: 88, height: 88, borderRadius: 18, overflow: 'hidden', display: 'block', boxShadow: '0 2px 8px rgba(0,0,0,0.25)' }}>
           <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
         </Link>
       )}
-      <div className="app" style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '64px 16px 16px' } : { padding: '64px 16px 24px' }}>
+      <div className="app" style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '108px 16px 16px' } : { padding: '108px 16px 24px' }}>
         <ThemeToggle className="theme-fixed" />
         {isDemo && <div className="demo">デモモード：このブラウザの中だけに保存されます（Supabase未設定）</div>}
         {error && <div className="err">データを よみこめません: {error}</div>}

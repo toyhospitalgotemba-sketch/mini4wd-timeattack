@@ -16,43 +16,21 @@ const MELODY = [
 
 let ctx = null;
 let nodes = [];
+let fanfareAudio = null;
 
-/** ファンファーレを再生し、止める関数を返す */
+/** 表彰式の音楽「Champions Fanfare」を再生し、止める関数を返す */
 export function playFanfare(volume = 1) {
   stopFanfare();
   try {
-    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-    if (ctx.state === 'suspended') ctx.resume();
-  } catch { return () => {}; }
-  const beat = 0.42; // 1拍の秒数
-  const base = 261.63; // C4
-  const t0 = ctx.currentTime + 0.05;
-  let t = t0;
-  for (const [semi, len] of MELODY) {
-    const freq = base * Math.pow(2, semi / 12);
-    for (const [mult, gain0] of [[1, 0.16], [0.5, 0.07]]) { const gain = gain0 * Math.max(0, Math.min(1, volume)); // 主旋律＋下のオクターブ
-      const osc = ctx.createOscillator();
-      const g = ctx.createGain();
-      const filter = ctx.createBiquadFilter();
-      osc.type = 'sawtooth';
-      osc.frequency.value = freq * mult;
-      filter.type = 'lowpass';
-      filter.frequency.value = 1800;
-      const dur = len * beat;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(gain, t + 0.04);
-      g.gain.setValueAtTime(gain, t + Math.max(0.05, dur - 0.08));
-      g.gain.linearRampToValueAtTime(0, t + dur);
-      osc.connect(filter).connect(g).connect(ctx.destination);
-      osc.start(t); osc.stop(t + dur + 0.05);
-      nodes.push(osc);
-    }
-    t += len * beat;
-  }
+    fanfareAudio = new Audio('/sounds/champions-fanfare.mp3');
+    fanfareAudio.volume = Math.max(0, Math.min(1, volume));
+    fanfareAudio.play().catch(() => {});
+  } catch { /* 再生できなくても画面は続ける */ }
   return stopFanfare;
 }
 
 export function stopFanfare() {
+  if (fanfareAudio) { try { fanfareAudio.pause(); fanfareAudio.currentTime = 0; } catch { /* ignore */ } fanfareAudio = null; }
   for (const n of nodes) { try { n.stop(); } catch { /* already stopped */ } }
   nodes = [];
 }

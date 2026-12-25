@@ -390,13 +390,13 @@ export default function Display() {
         {Header}
         <div className="d-switch">
           {!full && (
-            <Link to="/" aria-label="ホーム" style={{ width: 52, height: 52, borderRadius: 12, overflow: 'hidden', display: 'block', flex: 'none' }}>
+            <Link to="/" aria-label="ホーム" style={{ width: 104, height: 104, borderRadius: 20, overflow: 'hidden', display: 'block', flex: 'none' }}>
               <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
             </Link>
           )}
           <div className="d-switch-modes">
             {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
-            <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰' : '表彰をとじる'}</button>
+            <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰式' : '表彰式をとじる'}</button>
             <button type="button" onClick={toggleFull}>{full ? '全画面をやめる' : '全画面'}</button>
           </div>
           <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽とモニターの設定"
@@ -585,10 +585,9 @@ function CourseView({ ev, phone }) {
             ? <img src={img} alt="コース全体図" />
             : <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />}
       </div>
-      <aside className="course-side">
+      <aside className="course-side" style={{ paddingBottom: phone ? 170 : 230 }}>
         <div className="course-name">{name}</div>
         {!ev?.course_url && <div className="course-length">{COURSE_LENGTH}</div>}
-        <div className="course-qr"><QrImage text="https://mini4wd-timeattack.toyhospital-gotemba.workers.dev/" size={phone ? 150 : 260} /></div>
         <div className="course-hint">QRを よみとると<br />スマホで アプリが開くよ</div>
         {url && (showPage
           ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>‹ コース図に もどる</button>

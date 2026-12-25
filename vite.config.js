@@ -16,6 +16,16 @@ const pwaIcons = {
       const b64 = readFileSync(soundPath, 'utf8').trim();
       this.emitFile({ type: 'asset', fileName: 'sounds/start-signal.mp3', source: Buffer.from(b64, 'base64') });
     }
+    // 表彰式の音楽（リポジトリにはbase64テキストで保持）
+    let champ = '';
+    for (let i = 0; ; i++) {
+      const p = `public/sounds/champions-fanfare.part-${i}.b64.txt`;
+      if (!existsSync(p)) break;
+      champ += readFileSync(p, 'utf8').trim();
+    }
+    if (champ) {
+      this.emitFile({ type: 'asset', fileName: 'sounds/champions-fanfare.mp3', source: Buffer.from(champ, 'base64') });
+    }
   },
 };
 
