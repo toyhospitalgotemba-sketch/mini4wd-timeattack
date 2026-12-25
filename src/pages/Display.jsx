@@ -19,7 +19,7 @@ const MEDAL_BG = [
   'linear-gradient(180deg, #f6c79b 0%, #e0955a 18%, #c06a2e 55%, #8a4a1c 100%)',
 ];
 const MODES = [['list', '全員'], ['podium', '表彰台'], ['points', 'シリーズ'], ['course', 'コース'], ['auto', '自動']];
-const VIEWS = ['podium', 'list', 'points', 'course'];
+const VIEWS = ['list', 'podium', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
 const PART_LABELS = [['chassis', 'シャーシ'], ['motor', 'モーター'], ['tire', 'タイヤ'], ['roller', 'ローラー']];
 const machineDetail = (m) => m ? [...PART_LABELS.filter(([k]) => m.parts?.[k]).map(([k, l]) => `${l}: ${m.parts[k]}`), ...(m.comment ? [m.comment] : [])] : [];
@@ -361,7 +361,7 @@ export default function Display() {
     const t0 = touch.current; touch.current = null; if (!t0) return;
     const dx = e.clientX - t0.x, dy = e.clientY - t0.y;
     if (loc.pathname === '/ranking' && Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.5) {
-      nav(dy < 0 ? '/schedule' : '/input');
+      nav(dy < 0 ? '/' : '/input');
       return;
     }
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1);

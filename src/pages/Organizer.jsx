@@ -54,7 +54,9 @@ export default function Organizer() {
   const [toast, say] = useToast();
 
   const sorted = useMemo(
-    () => [...events].sort((a, b) => (a.event_date < b.event_date ? 1 : -1)),
+    () => events
+      .filter((e) => e.is_demo || e.event_date >= todayStr())
+      .sort((a, b) => (a.event_date < b.event_date ? -1 : 1)),
     [events],
   );
   const actualLive = events.find((e) => e.is_live) || null;
@@ -217,10 +219,6 @@ export default function Organizer() {
 
       <h2 className="organizer-heading">設定</h2>
       <div className="col" style={{ gap: 8 }}>
-        <button type="button" className="organizer-row" onClick={() => setPanel('events')}>
-          <span className="organizer-row-icon"><Icon k="cal" size={28} /></span>
-          <span className="grow">開催とコース</span><Chevron />
-        </button>
         <Link className="organizer-row" to="/admin">
           <span className="organizer-row-icon"><Icon k="users" size={28} /></span>
           <span className="grow">名前と記録</span><Chevron />
@@ -230,21 +228,13 @@ export default function Organizer() {
       {panel === 'live' && (
         <Dialog onClose={() => setPanel(null)} label="開催中を切り替える">
           <h2 className="label" style={{ fontSize: 22 }}>開催中を切り替える</h2>
-          <p className="hint">タイム入力・カメラ計測・モニターで使う開催を選ぶよ。</p>
-          <EventRows events={sorted} onSetLive={setLive} busyId={busyId} />
-          <button type="button" className="btn gray" onClick={() => setPanel(null)}>とじる</button>
-        </Dialog>
-      )}
-
-      {panel === 'events' && (
-        <Dialog onClose={() => setPanel(null)} label="開催とコース">
-          <h2 className="label" style={{ fontSize: 22 }}>開催とコース</h2>
+          <p className="hint">タイム入力・カメラ計測・モニターで使う開催を選ぶよ。コースも「変更」から直せるよ。</p>
           <Link className="btn blue big" to="/events/new">＋ 開催日を追加</Link>
-          <div className="label" style={{ fontSize: 15 }}>開催の一覧（コースも「変更」から）</div>
           <EventRows events={sorted} onSetLive={setLive} busyId={busyId} showEdit />
           <button type="button" className="btn gray" onClick={() => setPanel(null)}>とじる</button>
         </Dialog>
       )}
+
 
       {panel === 'demo' && (
         <Dialog onClose={() => setPanel(null)} label="デモレース">
