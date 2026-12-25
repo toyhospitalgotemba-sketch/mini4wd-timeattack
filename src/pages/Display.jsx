@@ -18,7 +18,7 @@ const MEDAL_BG = [
   'linear-gradient(180deg, #f4f7fb 0%, #c9d1de 18%, #9aa7ba 55%, #6f7d92 100%)',
   'linear-gradient(180deg, #f6c79b 0%, #e0955a 18%, #c06a2e 55%, #8a4a1c 100%)',
 ];
-const MODES = [['podium', '表彰台'], ['list', '全員'], ['points', 'シリーズ'], ['course', 'コース'], ['auto', '自動']];
+const MODES = [['list', '全員'], ['podium', '表彰台'], ['points', 'シリーズ'], ['course', 'コース'], ['auto', '自動']];
 const VIEWS = ['podium', 'list', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
 const PART_LABELS = [['chassis', 'シャーシ'], ['motor', 'モーター'], ['tire', 'タイヤ'], ['roller', 'ローラー']];
@@ -211,7 +211,7 @@ export default function Display() {
   const { events, attempts, machines, raceSessions, byPlayer, byMachine, liveEvent, loading } = useApp();
   const [sp, setSp] = useSearchParams();
   const { scale, isPhone } = useStageScale();
-  const [mode, setMode] = useState(sp.get('mode') || 'podium');
+  const [mode, setMode] = useState(sp.get('mode') || 'list');
   const [autoIdx, setAutoIdx] = useState(0);
   const [banner, setBanner] = useState(null);
   const [holdPodium, setHoldPodium] = useState(false);

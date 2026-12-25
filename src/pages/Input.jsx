@@ -82,16 +82,9 @@ export default function Input() {
 
   return (
     <div className="input-page">
-      <div className="row between" style={{ alignItems: 'flex-start', paddingRight: 52 }}>
-        <div className="col" style={{ gap: 2 }}>
-          <div className="row" style={{ alignItems: 'baseline', gap: 12, flexWrap: 'wrap' }}>
-            <h1 className="title">タイム</h1>
-            <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.2 }}>{formatDateShort(ev.event_date)}</div>
-          </div>
-          <div className="hint">{ev.course_name || tx('コース みてい', 'コース未定')}</div>
-          <Link to="/rules" className="btn line sm" style={{ alignSelf: 'flex-start', marginTop: 6 }}>ルール</Link>
-        </div>
-        <span className="badge dark" style={{ textAlign: 'center', lineHeight: 1.2, padding: '6px 12px', fontSize: 14 }}>ログイン中<br />{me.name}</span>
+      <div className="row between" style={{ alignItems: 'center', paddingRight: 52 }}>
+        <h1 className="title">タイム</h1>
+        <Link to="/rules" className="btn line sm">ルール</Link>
       </div>
 
       <div className="col">
@@ -105,7 +98,7 @@ export default function Input() {
       </div>
 
       <div className="col">
-        <div className="label">{tx('きょうの マシン', '今日のマシン')}{runs > 0 && <span className="hint" style={{ marginLeft: 8 }}>（きょう {runs}かい はしった）</span>}</div>
+        <div className="label">{tx('きょうの マシン', '今日のマシン')}</div>
         {myMachines.length ? (
           <div className="row" style={{ overflowX: 'auto', paddingBottom: 2 }}>
             {myMachines.map((m) => (
@@ -113,7 +106,7 @@ export default function Input() {
             ))}
           </div>
         ) : (
-          <Link to={`/machines/new?owner=${who}`} className="btn line sm">{tx('マシンを とうろく ＋', 'マシンを登録 ＋')}</Link>
+          <p className="hint">{tx('マシンが まだ ないよ', 'マシンがまだありません')}</p>
         )}
       </div>
 

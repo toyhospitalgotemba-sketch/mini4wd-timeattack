@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { Chevron, Dialog, Icon, PageHead, PinPad, useToast } from '../components/ui.jsx';
@@ -39,6 +39,17 @@ export default function Organizer() {
   const [unlocked, setUnlocked] = useState(() => hasAdminSession());
   const [pinError, setPinError] = useState('');
   const [panel, setPanel] = useState(null); // live | events | demo
+  const [wifiId, setWifiId] = useState(() => localStorage.getItem('m4wd-wifi-id') || '');
+  const [wifiPw, setWifiPw] = useState(() => localStorage.getItem('m4wd-wifi-pw') || '');
+  const saveWifi = () => {
+    localStorage.setItem('m4wd-wifi-id', wifiId.trim());
+    localStorage.setItem('m4wd-wifi-pw', wifiPw);
+    say('Wi-Fiを保存したよ');
+  };
+  const copyPw = async () => {
+    try { await navigator.clipboard.writeText(wifiPw); say('パスワードをコピーしたよ'); }
+    catch { say('コピーできなかったよ'); }
+  };
   const [busyId, setBusyId] = useState('');
   const [toast, say] = useToast();
 
@@ -166,20 +177,42 @@ export default function Organizer() {
             : '開催がまだありません'}
         </div>
         {shownEvent?.course_name && <div className="organizer-live-sub">{shownEvent.course_name}{shownEvent.is_demo ? '（デモ）' : ''}</div>}
+        <button type="button" className="btn line sm" style={{ alignSelf: 'flex-start', marginTop: 8 }} onClick={() => setPanel('live')}>開催中を切り替える</button>
       </section>
 
       <h2 className="organizer-heading">当日の運営</h2>
       <div className="grid2 organizer-tiles">
-        {operationTile('/camera', 'camera', 'カメラではかる')}
-        {operationTile('/start', 'flag', 'スタート画面')}
-        <Link className="tile organizer-tile" to="/display">
-          <Icon k="monitor" size={58} />
-          <small>モニターを開く</small>
+        <Link className="tile organizer-tile" to={me ? '/camera' : '/login'} state={me ? undefined : { from: '/camera' }}>
+          <span style={{ background: '#0f1b3d', borderRadius: 10, height: 52, width: '100%', position: 'relative', display: 'block' }}>
+            <span style={{ position: 'absolute', left: 10, right: 10, top: 16, borderTop: '3px solid #ffd400' }} />
+            <span style={{ position: 'absolute', left: 10, right: 10, bottom: 16, borderTop: '3px solid #ffd400' }} />
+          </span>
+          <small>自動計測</small>
+          {!me && <span className="organizer-tile-note">ログインが必要</span>}
         </Link>
-        <button type="button" className="tile organizer-tile" onClick={() => setPanel('live')}>
-          <Icon k="switch" size={58} />
-          <small>開催中を切り替える</small>
-        </button>
+        <Link className="tile organizer-tile" to={me ? '/start' : '/login'} state={me ? undefined : { from: '/start' }}>
+          <span style={{ background: '#000', borderRadius: 10, height: 52, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
+            <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
+            <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
+          </span>
+          <small>スタートシグナル</small>
+          {!me && <span className="organizer-tile-note">ログインが必要</span>}
+        </Link>
+      </div>
+
+      <h2 className="organizer-heading">Wi-Fi</h2>
+      <div className="card" style={{ gap: 8 }}>
+        <div className="row" style={{ gap: 8 }}>
+          <span className="label" style={{ width: 28, flex: 'none' }}>ID</span>
+          <input className="field" value={wifiId} onChange={(e) => setWifiId(e.target.value)} placeholder="IDを入力" aria-label="Wi-FiのID" />
+        </div>
+        <div className="row" style={{ gap: 8 }}>
+          <span className="label" style={{ width: 28, flex: 'none' }}>PW</span>
+          <input className="field" value={wifiPw} onChange={(e) => setWifiPw(e.target.value)} placeholder="パスワードを入力" aria-label="Wi-Fiのパスワード" />
+          <button type="button" className="btn blue sm" style={{ flex: 'none' }} disabled={!wifiPw} onClick={copyPw}>コピー</button>
+        </div>
+        <button type="button" className="btn line sm" onClick={saveWifi}>保存する</button>
       </div>
 
       <h2 className="organizer-heading">設定</h2>
@@ -192,16 +225,6 @@ export default function Organizer() {
           <span className="organizer-row-icon"><Icon k="users" size={28} /></span>
           <span className="grow">名前と記録</span><Chevron />
         </Link>
-        <Link className="organizer-row" to="/display?settings=1">
-          <span className="organizer-row-icon"><Icon k="music" size={28} /></span>
-          <span className="grow">音楽とモニター</span><Chevron />
-        </Link>
-        <button type="button" className="organizer-row" onClick={() => setPanel('demo')}>
-          <span className="organizer-row-icon"><Icon k="car" size={28} /></span>
-          <span className="grow">デモレース</span>
-          {demoEvent?.is_live && <span className="badge">開催中</span>}
-          <Chevron />
-        </button>
       </div>
 
       {panel === 'live' && (

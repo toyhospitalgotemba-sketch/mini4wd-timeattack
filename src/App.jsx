@@ -1,4 +1,5 @@
-import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { useRef } from 'react';
+import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from './store.jsx';
 import { ThemeToggle } from './components/ui.jsx';
 import Login from './pages/Login.jsx';
@@ -45,9 +46,32 @@ function OrganizerGuard({ children, needsLogin = false }) {
   return children;
 }
 
+const SWIPE_PAGES = ['/machines', '/input', '/ranking', '/schedule'];
+
 export default function App() {
   const { error, isDemo } = useApp();
   const loc = useLocation();
+  const nav = useNavigate();
+  const touchRef = useRef(null);
+  const onTouchStart = (e) => {
+    const t = e.touches[0];
+    touchRef.current = { x: t.clientX, y: t.clientY };
+  };
+  const onTouchEnd = (e) => {
+    const start = touchRef.current;
+    touchRef.current = null;
+    if (!start) return;
+    const idx = SWIPE_PAGES.indexOf(loc.pathname);
+    if (idx < 0) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    if (Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    const next = dx < 0
+      ? SWIPE_PAGES[(idx + 1) % SWIPE_PAGES.length]
+      : SWIPE_PAGES[(idx + SWIPE_PAGES.length - 1) % SWIPE_PAGES.length];
+    nav(next);
+  };
   const hideNav = ['/login', '/signup', '/display'].includes(loc.pathname);
   if (loc.pathname === '/display') return <Display />;
   return (
@@ -57,7 +81,7 @@ export default function App() {
           <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
         </Link>
       )}
-      <div className="app" style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '108px 16px 16px' } : { padding: '108px 16px 24px' }}>
+      <div className="app" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '108px 16px 16px' } : { padding: '108px 16px 24px' }}>
         <ThemeToggle className="theme-fixed" />
         {isDemo && <div className="demo">デモモード：このブラウザの中だけに保存されます（Supabase未設定）</div>}
         {error && <div className="err">データを よみこめません: {error}</div>}
@@ -69,7 +93,7 @@ export default function App() {
           <Route path="/input" element={<Guard><Input /></Guard>} />
           <Route path="/camera" element={<OrganizerGuard needsLogin><CameraTimer /></OrganizerGuard>} />
           <Route path="/start" element={<OrganizerGuard needsLogin><StartSignal /></OrganizerGuard>} />
-          <Route path="/ranking" element={<Guard><Ranking /></Guard>} />
+          <Route path="/ranking" element={<Display />} />
           <Route path="/course" element={<Guard><Course /></Guard>} />
           <Route path="/schedule" element={<Guard><Schedule /></Guard>} />
           <Route path="/events/new" element={<OrganizerGuard><EventForm /></OrganizerGuard>} />

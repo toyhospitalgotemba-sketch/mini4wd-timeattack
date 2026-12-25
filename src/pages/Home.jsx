@@ -39,10 +39,12 @@ export default function Home() {
   return (
     <div className="home-page">
       <div className="row between" style={{ paddingRight: 52 }}>
-        <div className="hint" style={{ minWidth: 0, fontSize: 22, fontWeight: 800, lineHeight: 1.35 }}>
-          {ev
-            ? <>{formatDateShort(ev.event_date)}　{ev.place}<br />{ev.course_name} {when && <span className="badge" style={{ fontSize: 18, padding: '4px 14px' }}>{when}</span>}</>
-            : tx('まだ かいさいが ないよ', '開催が登録されていません')}
+        <div style={{ minWidth: 0, background: '#eef4ff', borderRadius: 16, padding: '14px 16px', flex: 1 }}>
+          {ev ? (<>
+            <span className="badge" style={{ fontSize: 14 }}>{d === 0 ? tx('きょう！', '本日開催') : tx('つぎの かいさい', '次の開催')}</span>
+            <div style={{ fontSize: 26, fontWeight: 800, lineHeight: 1.3, marginTop: 6 }}>{formatDateShort(ev.event_date)}　{ev.time_text || '9:00〜11:30'}</div>
+            <div className="hint" style={{ fontSize: 17 }}>{ev.place}{ev.course_name ? `　${ev.course_name}` : ''}{when && d > 0 ? `　${when}` : ''}</div>
+          </>) : tx('まだ かいさいが ないよ', '開催が登録されていません')}
         </div>
         <div className="row" style={{ gap: 10, flex: 'none' }}>
           <Link to="/organizer" aria-label="主催者ページ" style={{ width: 44, height: 44, borderRadius: 10, background: 'var(--card)', border: '2px solid var(--line)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'var(--blue)' }}>
@@ -61,7 +63,7 @@ export default function Home() {
       <div className="grid2 home-tiles">
         <Link className="tile" to="/machines" aria-label="マシン"><Icon k="car" size={84} /><small>マシン</small></Link>
         <Link className="tile" to="/input" aria-label="タイム"><Icon k="time" size={84} /><small>タイム</small></Link>
-        <Link className="tile blue" to="/ranking" aria-label="順位"><Icon k="trophy" size={84} /><small>順位</small></Link>
+        <Link className="tile" to="/ranking" aria-label="順位"><Icon k="trophy" size={84} /><small>順位</small></Link>
         <Link className="tile" to="/schedule" aria-label="よてい"><Icon k="cal" size={84} /><small>よてい</small></Link>
       </div>
       {profile && (
