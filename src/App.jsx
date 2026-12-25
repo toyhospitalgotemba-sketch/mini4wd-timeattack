@@ -61,6 +61,7 @@ export default function App() {
     const start = touchRef.current;
     touchRef.current = null;
     if (!start) return;
+    if (loc.pathname === '/ranking') return; // モニター内スワイプはDisplay側で処理
     const idx = SWIPE_PAGES.indexOf(loc.pathname);
     if (idx < 0) return;
     const t = e.changedTouches[0];
