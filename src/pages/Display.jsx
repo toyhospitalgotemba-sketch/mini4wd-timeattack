@@ -203,7 +203,7 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
 }
 
 export default function Display() {
-  const { events, attempts, machines, byPlayer, byMachine, liveEvent, loading } = useApp();
+  const { events, attempts, machines, raceSessions, byPlayer, byMachine, liveEvent, loading } = useApp();
   const [sp, setSp] = useSearchParams();
   const { scale, isPhone } = useStageScale();
   const [mode, setMode] = useState(sp.get('mode') || 'podium');
@@ -241,6 +241,22 @@ export default function Display() {
   const ev = (sp.get('event') && events.find((e) => e.id === sp.get('event'))) || liveEvent;
 
   const ranking = useMemo(() => (ev ? rankEvent(attempts, ev.id) : []), [attempts, ev]);
+
+  // いま走っている人・直近の結果を大きく出す
+  const [nowMs, setNowMs] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNowMs(Date.now()), 100); return () => clearInterval(t); }, []);
+  const race = useMemo(() => {
+    if (!ev) return null;
+    const list = raceSessions.filter((s) => s.event_id === ev.id);
+    if (!list.length) return null;
+    const s = [...list].sort((a, b) => (a.created_at < b.created_at ? -1 : 1))[list.length - 1];
+    const age = nowMs - new Date(s.updated_at || s.created_at).getTime();
+    if (s.status === 'armed' || s.status === 'running') return { s, kind: s.status };
+    if ((s.status === 'done' || s.status === 'course_out') && age < 20000) return { s, kind: s.status };
+    return null;
+  }, [raceSessions, ev, nowMs]);
+  const raceBest = race ? ranking.find((r) => r.playerId === race.s.player_id) : null;
+  const raceUpdated = race?.kind === 'done' && raceBest && raceBest.timeMs === race.s.time_ms;
   const year = pointsYear ?? (ev ? Number(ev.event_date.slice(0, 4)) : new Date().getFullYear());
   const season = useMemo(() => seasonStandings(events, attempts, year), [events, attempts, year]);
   const champions = useMemo(() => seasonChampions(events, attempts), [events, attempts]);
@@ -378,6 +394,37 @@ export default function Display() {
             onClick={() => { setSettingsOpen((v) => !v); wake(); }}>⚙ 設定</button>
         </div>
         {body}
+        {race && (
+          <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 24, background: 'rgba(5,10,30,0.88)', zIndex: 5, textAlign: 'center', padding: 40 }}>
+            <div style={{ fontSize: isPhone ? 40 : 72, fontWeight: 800, color: '#fff' }}>
+              {byPlayer[race.s.player_id]?.name || ''}
+            </div>
+            {race.kind === 'armed' && <div style={{ fontSize: isPhone ? 36 : 64, fontWeight: 800, color: '#ffd400' }}>まちうけ中…</div>}
+            {race.kind === 'running' && (
+              <>
+                <div style={{ fontSize: isPhone ? 36 : 64, fontWeight: 800, color: '#4cd964' }}>はしっているよ！</div>
+                <div style={{ fontSize: isPhone ? 64 : 150, fontWeight: 800, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>
+                  {Math.max(0, (nowMs - new Date(race.s.updated_at).getTime()) / 1000).toFixed(2)}<small style={{ fontSize: isPhone ? 28 : 56 }}> びょう</small>
+                </div>
+              </>
+            )}
+            {race.kind === 'done' && (
+              <>
+                <div style={{ fontSize: isPhone ? 64 : 150, fontWeight: 800, color: '#fff', fontVariantNumeric: 'tabular-nums' }}>
+                  {formatTime(race.s.time_ms)}
+                </div>
+                <div style={{ fontSize: isPhone ? 32 : 56, fontWeight: 800, color: raceUpdated ? '#ffd400' : '#c4cff0' }}>
+                  {raceUpdated
+                    ? `じこベスト こうしん！ ${raceBest.rank}い`
+                    : `ベストは こうしん ならず（ベスト ${raceBest ? formatTime(raceBest.timeMs) : '—'}）`}
+                </div>
+              </>
+            )}
+            {race.kind === 'course_out' && (
+              <div style={{ fontSize: isPhone ? 48 : 96, fontWeight: 800, color: '#ff6b6b' }}>⚠ コースアウト</div>
+            )}
+          </div>
+        )}
         {banner && shown !== 'podium' && <div style={{ position: 'absolute', left: 48, right: 48, bottom: 28 }}><div className={'d-banner' + (banner.big ? ' big' : '')}>{banner.text}</div></div>}
       </div>
       {!full && <ThemeToggle className="theme-display" />}

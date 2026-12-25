@@ -4,8 +4,9 @@ import { useApp } from '../store.jsx';
 import { useToast } from '../components/ui.jsx';
 import { formatDateShort } from '../lib/format.js';
 
-// スタート付近のタブレット用画面
+// スタート付近のタブレット（iPad横長）用画面
 // 名前を選んでスタートを押すと、シグナルが光り、カメラ画面が待ち受けに入る
+// 音は動画から取り出したスタートシグナルの音をそのまま使う
 export default function StartSignal() {
   const { me, players, raceSessions, liveEvent: ev, api, byPlayer } = useApp();
   const [toast, say] = useToast();
@@ -16,25 +17,16 @@ export default function StartSignal() {
   const [sessionId, setSessionId] = useState(null);
   const [busy, setBusy] = useState(false);
   const timers = useRef([]);
+  const audioRef = useRef(null);
 
   const visible = players.filter((p) => !p.hidden && (ev?.is_demo ? true : !p.is_demo));
   const session = raceSessions.find((s) => s.id === sessionId);
   const status = session?.status;
 
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-
-  const beep = (freq, ms) => {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      const o = ctx.createOscillator();
-      const g = ctx.createGain();
-      o.frequency.value = freq;
-      o.connect(g); g.connect(ctx.destination);
-      g.gain.value = 0.15;
-      o.start();
-      setTimeout(() => { o.stop(); ctx.close(); }, ms);
-    } catch { /* 音が出なくても続ける */ }
-  };
+  useEffect(() => () => {
+    timers.current.forEach(clearTimeout);
+    audioRef.current?.pause();
+  }, []);
 
   const start = async () => {
     if (!who || busy) return;
@@ -44,11 +36,15 @@ export default function StartSignal() {
       setSessionId(s.id);
       setLights(0);
       timers.current.forEach(clearTimeout);
+      // 音のタイミングに合わせる（赤1:0.04秒 赤2:1.12秒 赤3:2.12秒 緑:3.12秒）
+      const audio = new Audio('/sounds/start-signal.mp3');
+      audioRef.current = audio;
+      audio.play().catch(() => {});
       timers.current = [
-        setTimeout(() => { setLights(1); beep(440, 200); }, 400),
-        setTimeout(() => { setLights(2); beep(440, 200); }, 1100),
-        setTimeout(() => { setLights(3); beep(440, 200); }, 1800),
-        setTimeout(() => { setLights(4); beep(880, 600); }, 2500),
+        setTimeout(() => setLights(1), 40),
+        setTimeout(() => setLights(2), 1120),
+        setTimeout(() => setLights(3), 2120),
+        setTimeout(() => setLights(4), 3120),
       ];
     } catch (e) { say(e.message); }
     finally { setBusy(false); }
@@ -56,11 +52,23 @@ export default function StartSignal() {
 
   const cancel = async () => {
     timers.current.forEach(clearTimeout);
+    audioRef.current?.pause();
     setLights(0);
     if (sessionId) {
       try { await api.act((b) => b.updateRaceSession(sessionId, { status: 'cancelled' })); } catch { /* 無視 */ }
     }
     setSessionId(null);
+  };
+
+  const courseOut = async () => {
+    if (!sessionId || busy) return;
+    setBusy(true);
+    try {
+      await api.act((b) => b.updateRaceSession(sessionId, { status: 'course_out' }));
+      await api.act((b) => b.addAttempt({ eventId: ev.id, playerId: who, machineId: null, timeMs: null, courseOut: true, enteredBy: me.id }));
+      say('コースアウトを きろくしたよ');
+    } catch (e) { say(e.message); }
+    finally { setBusy(false); }
   };
 
   const addGuest = async () => {
@@ -77,15 +85,17 @@ export default function StartSignal() {
     const green = lights === 4;
     return (
       <div key={n} style={{
-        width: '28vw', height: '28vw', maxWidth: 220, maxHeight: 220, borderRadius: '50%',
-        background: green ? '#8bc34a' : on ? '#f44336' : '#222',
-        transition: 'background 0.15s',
+        width: '22vh', height: '22vh', maxWidth: 240, maxHeight: 240, borderRadius: '50%', flex: 'none',
+        background: green ? '#4caf50' : on ? '#f44336' : '#222',
+        transition: 'background 0.1s',
       }} />
     );
   };
 
+  const running = sessionId && status !== 'done' && status !== 'cancelled' && status !== 'course_out';
+
   return (
-    <div className="col" style={{ gap: 16 }}>
+    <div className="col" style={{ gap: 14 }}>
       <div className="row between" style={{ alignItems: 'flex-start' }}>
         <div className="col" style={{ gap: 2 }}>
           <h1 className="title">スタート</h1>
@@ -116,25 +126,34 @@ export default function StartSignal() {
         </div>
       </div>
 
-      <div style={{ background: '#000', borderRadius: 20, padding: '28px 12px 20px' }}>
-        <div className="row" style={{ justifyContent: 'center', gap: '4vw' }}>
-          {circle(1)}{circle(2)}{circle(3)}
+      <div style={{ background: '#000', borderRadius: 20, padding: '24px 20px' }}>
+        <div className="row" style={{ alignItems: 'center', gap: '3vw' }}>
+          <div style={{ color: '#fff', fontSize: '6vh', fontWeight: 800, writingMode: 'vertical-rl', letterSpacing: '0.1em', flex: 'none' }}>
+            スタート
+          </div>
+          <div className="row" style={{ justifyContent: 'center', gap: '3vw', flex: 1 }}>
+            {circle(1)}{circle(2)}{circle(3)}
+          </div>
         </div>
-        <div style={{ textAlign: 'center', color: '#fff', fontSize: 26, fontWeight: 800, marginTop: 18, minHeight: 36 }}>
-          {lights === 4 && status !== 'done' && 'スタート！'}
+        <div style={{ textAlign: 'center', color: '#fff', fontSize: 28, fontWeight: 800, marginTop: 16, minHeight: 40 }}>
+          {lights === 4 && status !== 'done' && status !== 'course_out' && 'スタート！'}
           {status === 'running' && 'はかっているよ…'}
           {status === 'done' && session?.time_ms != null && `${byPlayer[session.player_id]?.name || ''} ${(session.time_ms / 1000).toFixed(2)} びょう！`}
+          {status === 'course_out' && 'コースアウト'}
           {status === 'armed' && lights === 0 && 'じゅんび できたよ'}
         </div>
       </div>
 
-      {!sessionId || status === 'done' || status === 'cancelled' ? (
+      {!running ? (
         <button type="button" className="btn blue big" style={{ fontSize: 28, padding: 20 }}
           disabled={busy || !who || !ev} onClick={start}>
           {who ? `${byPlayer[who]?.name} スタート` : 'なまえを えらんでね'}
         </button>
       ) : (
-        <button type="button" className="btn line big" style={{ fontSize: 22, padding: 16 }} onClick={cancel}>やめる</button>
+        <div className="grid2">
+          <button type="button" className="btn out big" style={{ fontSize: 24, padding: 18 }} disabled={busy} onClick={courseOut}>⚠ コースアウト</button>
+          <button type="button" className="btn line big" style={{ fontSize: 22, padding: 18 }} onClick={cancel}>やめる</button>
+        </div>
       )}
       {toast}
     </div>
