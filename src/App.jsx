@@ -48,11 +48,11 @@ function OrganizerGuard({ children, needsLogin = false }) {
 export default function App() {
   const { error, isDemo } = useApp();
   const loc = useLocation();
-  const hideNav = ['/login', '/signup', '/display'].includes(loc.pathname);
+  const hideNav = ['/login', '/signup', '/display', '/start'].includes(loc.pathname);
   if (loc.pathname === '/display') return <Display />;
   return (
     <>
-      <div className="app">
+      <div className="app" style={loc.pathname === '/start' ? { maxWidth: 'none', paddingBottom: 16 } : undefined}>
         <ThemeToggle className="theme-fixed" />
         {isDemo && <div className="demo">デモモード：このブラウザの中だけに保存されます（Supabase未設定）</div>}
         {error && <div className="err">データを よみこめません: {error}</div>}

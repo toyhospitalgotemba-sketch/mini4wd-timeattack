@@ -85,7 +85,7 @@ export default function StartSignal() {
     const green = lights === 4;
     return (
       <div key={n} style={{
-        width: '22vh', height: '22vh', maxWidth: 240, maxHeight: 240, borderRadius: '50%', flex: 'none',
+        width: 'min(26vw, 34vh)', height: 'min(26vw, 34vh)', borderRadius: '50%', flex: 'none',
         background: green ? '#4caf50' : on ? '#f44336' : '#222',
         transition: 'background 0.1s',
       }} />
@@ -127,13 +127,8 @@ export default function StartSignal() {
       </div>
 
       <div style={{ background: '#000', borderRadius: 20, padding: '24px 20px' }}>
-        <div className="row" style={{ alignItems: 'center', gap: '3vw' }}>
-          <div style={{ color: '#fff', fontSize: '6vh', fontWeight: 800, writingMode: 'vertical-rl', letterSpacing: '0.1em', flex: 'none' }}>
-            スタート
-          </div>
-          <div className="row" style={{ justifyContent: 'center', gap: '3vw', flex: 1 }}>
-            {circle(1)}{circle(2)}{circle(3)}
-          </div>
+        <div className="row" style={{ justifyContent: 'center', gap: '3vw' }}>
+          {circle(1)}{circle(2)}{circle(3)}
         </div>
         <div style={{ textAlign: 'center', color: '#fff', fontSize: 28, fontWeight: 800, marginTop: 16, minHeight: 40 }}>
           {lights === 4 && status !== 'done' && status !== 'course_out' && 'スタート！'}
