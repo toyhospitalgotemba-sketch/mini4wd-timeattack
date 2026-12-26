@@ -621,3 +621,6 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .course-frame img { margin: 0 auto; }
 .course-view.phone .course-main { flex-direction: column; gap: 14px; }
 .course-view.phone .course-top { gap: 14px; flex-wrap: wrap; }
+.d-settings { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(540px, calc(100vw - 24px)); max-height: 92vh; border-radius: 36px; background: linear-gradient(180deg, #f7f8fa, #d9dee7); border: 2px solid #c9d1de; padding: 22px; }
+.d-settings h2 { text-align: center; }
+.d-set-sec { background: rgba(255,255,255,.72); border: 1px solid #d5dbe7; border-radius: 18px; padding: 14px; }

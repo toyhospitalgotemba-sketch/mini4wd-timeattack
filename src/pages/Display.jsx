@@ -18,7 +18,7 @@ const MEDAL_BG = [
   'linear-gradient(180deg, #f4f7fb 0%, #c9d1de 18%, #9aa7ba 55%, #6f7d92 100%)',
   'linear-gradient(180deg, #f6c79b 0%, #e0955a 18%, #c06a2e 55%, #8a4a1c 100%)',
 ];
-const MODES = [['list', '全員'], ['podium', '表彰台'], ['points', 'シリーズ'], ['course', 'コース'], ['auto', '自動']];
+const MODES = [['list', 'ランキング'], ['podium', 'トップ3'], ['points', '年間'], ['course', 'コース']];
 const VIEWS = ['list', 'podium', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
 const PART_LABELS = [['chassis', 'シャーシ'], ['motor', 'モーター'], ['tire', 'タイヤ'], ['roller', 'ローラー']];
@@ -145,9 +145,9 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
     <>
       {t && <audio ref={ref} src={t.url} data-src={t.url} preload="auto" onEnded={onEnded} onTimeUpdate={(e)=>{const v=e.currentTarget.currentTime; setCurrent(v);}} onLoadedMetadata={(e)=>{const v=e.currentTarget.duration; setDurations((d)=>({...d,[t.id]:v}));}} />}
       {open && (
-        <div className="d-settings" role="dialog" aria-label="音楽とモニターの設定">
+        <div className="d-settings" role="dialog" aria-label="音楽">
           <div className="row between">
-            <h2>⚙ 音楽・モニター設定</h2>
+            <h2>♪ 音楽</h2>
             <button type="button" className="d-set-close" onClick={onClose} aria-label="とじる">×</button>
           </div>
           <div className="d-set-sec">
@@ -213,13 +213,6 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
               <button type="button" className="d-set-btn sm" onClick={() => preview('podium')}>▶ 試し聞き</button>
             </label>
             <div className="d-set-note">効果音が鳴っている間、音楽の音量は自動で下がります。</div>
-          </div>
-          <div className="d-set-sec">
-            <div className="d-set-label">大型モニター</div>
-            <div className="row wrap">
-              <button type="button" className="d-set-btn" onClick={toggleFull}>全画面にする／やめる</button>
-            </div>
-            <div className="d-set-note">画面の切り替え（表彰台・全員・シリーズ・コース・自動）と表彰は、表彰台の上のボタンでできます。</div>
           </div>
           {msg && <div className="d-set-note">{msg}</div>}
         </div>
@@ -447,7 +440,7 @@ export default function Display() {
   useEffect(() => {
     if (award === null || award === 'done') return;
     celebrate(award);
-    const t = setTimeout(() => setAward(award === 3 ? 2 : award === 2 ? 1 : 'done'), 3000);
+    const t = setTimeout(() => setAward(award === 3 ? 2 : award === 2 ? 1 : 'done'), 4500);
     return () => clearTimeout(t);
   }, [award]);
   useEffect(() => { if (award === 'done') celebrate(1); }, [award]);
@@ -477,7 +470,7 @@ export default function Display() {
           </Link>
         )}
         {ev?.is_live && <span className="d-live">LIVE</span>}
-        <h1>{({ podium: '表彰台', list: '全員', points: `${year}年シリーズ`, course: 'コース' })[shown] || '表彰台'}</h1>
+        <h1>{({ podium: 'トップ3', list: 'ランキング', points: `${year}年 年間`, course: 'コース' })[shown] || 'トップ3'}</h1>
       </div>
       <div className="d-sub">{ev ? `${formatDateShort(ev.event_date)}　${ev.place || ''}` : ''}{shown === 'points' ? `　ベスト6戦の ごうけい` : ''}</div>
     </header>
@@ -505,12 +498,13 @@ export default function Display() {
         {Header}
         <div className="d-switch">
           <div className="d-switch-modes">
-            {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
+            {MODES.map(([k, l]) => <button key={k} type="button" className={shown === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
+            <button type="button" className={mode === 'auto' ? 'on' : ''} aria-label="自動再生" title="自動再生" onClick={() => { setMode('auto'); setHoldPodium(false); wake(); }}>▶</button>
+            <button type="button" className={mode !== 'auto' ? 'on' : ''} aria-label="自動再生を停止" title="停止" onClick={() => { setMode(shown); setHoldPodium(false); wake(); }}>■</button>
             <button type="button" className={award !== null ? 'on' : ''} onClick={toggleAward}>{award === null ? '🏆 表彰式' : '表彰式をとじる'}</button>
-            <button type="button" onClick={toggleFull}>{full ? '全画面をやめる' : '全画面'}</button>
           </div>
-          <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽とモニターの設定"
-            onClick={() => { setSettingsOpen((v) => !v); wake(); }}>⚙ 設定</button>
+          <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽"
+            onClick={() => { setSettingsOpen((v) => !v); wake(); }}>♪ 音楽</button>
         </div>
         {awardMusicError && (
           <div className="award-music-error" role="alert">
