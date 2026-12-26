@@ -526,7 +526,6 @@ export default function Display() {
             {MODES.map(([k, l]) => <button key={k} type="button" className={shown === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
             <button type="button" className={mode === 'auto' ? 'on' : ''} aria-label="自動再生" title="自動再生" onClick={() => { setMode('auto'); setHoldPodium(false); wake(); }}>▶</button>
             <button type="button" className={mode !== 'auto' ? 'on' : ''} aria-label="自動再生を停止" title="停止" onClick={() => { setMode(shown); setHoldPodium(false); wake(); }}>■</button>
-            {award !== null && <button type="button" className="on" onClick={toggleAward}>結果をとじる</button>}
           </div>
           <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽"
             onClick={() => { setSettingsOpen((v) => !v); wake(); }}>♪ 音楽</button>
@@ -540,6 +539,9 @@ export default function Display() {
         {body}
         {shown === 'list' && award === null && (
           <button type="button" className="race-finish" onClick={() => setConfirmFinish(true)}>レース終了</button>
+        )}
+        {award !== null && (
+          <button type="button" className="race-finish" onClick={toggleAward}>表彰式終了</button>
         )}
         {confirmFinish && (
           <div className="finish-confirm" role="dialog" aria-label="順位の確定">
@@ -742,8 +744,8 @@ function CourseView({ ev, phone }) {
       </div>
       <aside className="course-side" style={{ paddingBottom: phone ? 170 : 230 }}>
         {url && (showPage
-          ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>‹ コース図に もどる</button>
-          : <button type="button" className="course-open" onClick={() => setShowPage(true)}>ページを開く</button>)}
+          ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>コースへ</button>
+          : <button type="button" className="course-open" onClick={() => setShowPage(true)}>サイトへ</button>)}
         {url && <a className="course-note" href={url} target="_blank" rel="noreferrer">新しいタブで開く ↗</a>}
       </aside>
       </div>
