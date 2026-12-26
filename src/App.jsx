@@ -1,7 +1,7 @@
 import { useRef } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from './store.jsx';
-import { ThemeToggle } from './components/ui.jsx';
+import { BottomNav, ThemeToggle } from './components/ui.jsx';
 import Login from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 import Home from './pages/Home.jsx';
@@ -46,7 +46,7 @@ function OrganizerGuard({ children, needsLogin = false }) {
   return children;
 }
 
-const SWIPE_PAGES = ['/machines', '/input', '/ranking', '/schedule'];
+const SWIPE_PAGES = ['/', '/machines', '/input', '/schedule', '/ranking'];
 
 export default function App() {
   const { error, isDemo } = useApp();
@@ -74,6 +74,11 @@ export default function App() {
     nav(next);
   };
   const hideNav = ['/login', '/signup', '/display', '/ranking'].includes(loc.pathname);
+  const showBottomNav = loc.pathname === '/'
+    || loc.pathname.startsWith('/machines')
+    || loc.pathname === '/input'
+    || loc.pathname === '/schedule'
+    || /^\/events\/[^/]+$/.test(loc.pathname);
   if (loc.pathname === '/display') return <Display />;
   return (
     <>
@@ -82,7 +87,7 @@ export default function App() {
           <img src="/icons/icon-192.png" alt="ホーム" style={{ width: '100%', height: '100%', display: 'block' }} />
         </Link>
       )}
-      <div className="app" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '108px 16px 16px' } : { padding: '108px 16px 24px' }}>
+      <div className="app" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '108px 16px 16px' } : { padding: showBottomNav ? '108px 16px 124px' : '108px 16px 24px' }}>
         {loc.pathname !== '/ranking' && <ThemeToggle className="theme-fixed" />}
         {isDemo && <div className="demo">デモモード：このブラウザの中だけに保存されます（Supabase未設定）</div>}
         {error && <div className="err">データを よみこめません: {error}</div>}
@@ -109,6 +114,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>
+      {showBottomNav && <BottomNav />}
     </>
   );
 }

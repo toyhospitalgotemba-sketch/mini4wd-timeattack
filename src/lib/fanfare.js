@@ -18,19 +18,37 @@ let ctx = null;
 let nodes = [];
 let fanfareAudio = null;
 
-/** 表彰式の音楽「Champions Fanfare」を再生し、止める関数を返す */
-export function playFanfare(volume = 1) {
-  stopFanfare();
-  try {
+function fanfareElement() {
+  if (!fanfareAudio) {
     fanfareAudio = new Audio('/sounds/champions-fanfare.mp3');
-    fanfareAudio.volume = Math.max(0, Math.min(1, volume));
-    fanfareAudio.play().catch(() => {});
-  } catch { /* 再生できなくても画面は続ける */ }
-  return stopFanfare;
+    fanfareAudio.preload = 'auto';
+  }
+  return fanfareAudio;
+}
+
+/** 表彰式の音楽を裏側で読み込んでおく。画面操作は止めない。 */
+export function preloadFanfare() {
+  try {
+    const audio = fanfareElement();
+    if (audio.readyState < 3) audio.load();
+  } catch { /* 読み込めなくても、表彰式ボタンで再試行する */ }
+}
+
+/** 表彰式の音楽「Champions Fanfare」を再生する。失敗したら Promise が失敗する。 */
+export function playFanfare(volume = 1, onEnded) {
+  const audio = fanfareElement();
+  audio.pause();
+  audio.currentTime = 0;
+  audio.volume = Math.max(0, Math.min(1, volume));
+  audio.onended = onEnded || null;
+  return audio.play();
 }
 
 export function stopFanfare() {
-  if (fanfareAudio) { try { fanfareAudio.pause(); fanfareAudio.currentTime = 0; } catch { /* ignore */ } fanfareAudio = null; }
+  if (fanfareAudio) {
+    try { fanfareAudio.pause(); fanfareAudio.currentTime = 0; } catch { /* ignore */ }
+    fanfareAudio.onended = null;
+  }
   for (const n of nodes) { try { n.stop(); } catch { /* already stopped */ } }
   nodes = [];
 }

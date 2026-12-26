@@ -9,7 +9,7 @@ import { COURSE_LENGTH, COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.
 import { COURSE_IMAGE } from '../lib/courseImage.js';
 import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonChampions, seasonStandings } from '../lib/scoring.js';
-import { PODIUM_SE_OPTIONS, RANK_SE_OPTIONS, playFanfare, playPodiumChime, playUpdateChime, stopFanfare } from '../lib/fanfare.js';
+import { PODIUM_SE_OPTIONS, RANK_SE_OPTIONS, playFanfare, playPodiumChime, preloadFanfare, playUpdateChime, stopFanfare } from '../lib/fanfare.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
@@ -55,7 +55,7 @@ function celebrate(rank) {
  * BGM の audio はパネルを閉じても鳴り続けるよう常時マウントする。
  * registerDuck(ms) で、効果音の間だけ BGM の音量を下げる。
  */
-function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClose,
+function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, registerDuck, open, onClose,
   seVol, setSeVol, seRank, setSeRank, sePodium, setSePodium }) {
   const { api } = useApp();
   const [tracks, reloadTracks] = useTracks();
@@ -84,15 +84,14 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
   }, [vol, ducked]);
   useEffect(() => {
     const a = ref.current; if (!a || !t) return;
-    if (playing && soundOn) a.play().catch(() => setPlaying(false)); else a.pause();
-  }, [playing, soundOn, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+    if (playing && soundOn && !pausedForAward) a.play().catch(() => setPlaying(false)); else a.pause();
+  }, [playing, soundOn, pausedForAward, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const randomIdx = () => tracks.length < 2 ? 0 : (() => { let n; do { n=Math.floor(Math.random()*tracks.length); } while(n===idx%tracks.length); return n; })();
   const next = () => { if (!tracks.length) return; setIdx(shuffle ? randomIdx() : (idx+1)%tracks.length); setCurrent(0); };
   const prev = () => { if (!tracks.length) return; if (ref.current && ref.current.currentTime>3) { ref.current.currentTime=0; return; } setIdx(shuffle ? randomIdx() : (idx-1+tracks.length)%tracks.length); setCurrent(0); };
   const playTrack = (i) => { setIdx(i); setCurrent(0); setPlaying(true); setSoundOn(true); };
   const onEnded = () => { if (repeat==='one') { if(ref.current){ref.current.currentTime=0; ref.current.play().catch(()=>{});} return; } if (repeat==='off' && !shuffle && idx%tracks.length===tracks.length-1) { setPlaying(false); return; } next(); };
   const moveTrack = async (i, dir) => { const j=i+dir; if(j<0||j>=tracks.length) return; const ids=tracks.map((tr)=>tr.id); [ids[i],ids[j]]=[ids[j],ids[i]]; const curId=t?.id; await api.act((b)=>b.reorderTracks(ids)); await reloadTracks(); const ni=ids.indexOf(curId); if(ni>=0) setIdx(ni); };
-  useEffect(() => { registerStop?.(() => { setPlaying(false); ref.current?.pause(); }); }, [registerStop]);
   useEffect(() => {
     registerDuck?.((ms) => {
       setDucked(true);
@@ -132,7 +131,7 @@ function MusicBar({ soundOn, setSoundOn, registerStop, registerDuck, open, onClo
           <div className="d-set-sec">
             <div className="d-set-label">音</div>
             <button type="button" className={'d-set-btn' + (soundOn ? ' on' : '')}
-              onClick={() => { setSoundOn(!soundOn); if (soundOn) stopFanfare(); }}>
+              onClick={() => onToggleSound(!soundOn)}>
               {soundOn ? '🔊 音オン' : '🔇 音オフ'}
             </button>
           </div>
@@ -217,7 +216,6 @@ export default function Display() {
   const [holdPodium, setHoldPodium] = useState(false);
   const prev = useRef(null);
   const prevAttempts = useRef(null);
-  const musicStopRef = useRef(null);
   const musicDuckRef = useRef(null);
   const [settingsOpen, setSettingsOpen] = useState(() => sp.get('settings') === '1');
   const [podiumFlash, setPodiumFlash] = useState(null);
@@ -231,6 +229,9 @@ export default function Display() {
   const touch = useRef(null);
   const [active, setActive] = useState(true);
   const [award, setAward] = useState(null); // null | 3 | 2 | 1 | 'done'
+  const [awardMusicPaused, setAwardMusicPaused] = useState(false);
+  const [awardMusicError, setAwardMusicError] = useState('');
+  const awardMusicAttempt = useRef(0);
   const [isFull, setIsFull] = useState(false);
   const [pseudoFull, setPseudoFull] = useState(false);
   const full = isFull || pseudoFull;
@@ -340,10 +341,64 @@ export default function Display() {
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
   }, []);
 
+  // 表彰式の音楽は、画面が落ち着いてから裏側で読み込んでおく。
   useEffect(() => {
-    if (award === 3) { musicStopRef.current?.(); if (soundOn) playFanfare(seRef.current.seVol); }
-    if (award === null) stopFanfare();
-  }, [award, soundOn]);
+    if (!soundOn) return undefined;
+    const t = setTimeout(preloadFanfare, 2500);
+    return () => clearTimeout(t);
+  }, [soundOn]);
+
+  const startAwardMusic = () => {
+    if (!soundOn) return;
+    if (seRef.current.seVol <= 0) {
+      setAwardMusicPaused(false);
+      setAwardMusicError('表彰式の音楽は、効果音の音量が0になっているよ。');
+      return;
+    }
+    setAwardMusicError('');
+    setAwardMusicPaused(true); // 表彰式の音楽の間だけ、元の音楽を止める
+    const attempt = ++awardMusicAttempt.current;
+    playFanfare(seRef.current.seVol, () => {
+      if (awardMusicAttempt.current === attempt) setAwardMusicPaused(false);
+    }).catch(() => {
+      if (awardMusicAttempt.current !== attempt) return;
+      setAwardMusicPaused(false); // 失敗したら元の音楽へ戻す
+      setAwardMusicError('表彰式の音楽を再生できなかったよ。');
+    });
+  };
+  const toggleAward = () => {
+    wake();
+    if (award !== null) {
+      awardMusicAttempt.current += 1;
+      stopFanfare();
+      setAwardMusicPaused(false);
+      setAwardMusicError('');
+      setAward(null);
+      return;
+    }
+    setAward(3);
+    startAwardMusic(); // ボタンを押した瞬間に再生を始める
+  };
+  const toggleSound = (next) => {
+    setSoundOn(next);
+    if (!next) {
+      awardMusicAttempt.current += 1;
+      stopFanfare();
+      setAwardMusicPaused(false);
+    } else if (award !== null) {
+      // 音を戻したときは、表彰式の音楽もその場で始める
+      setAwardMusicError('');
+      setAwardMusicPaused(true);
+      const attempt = ++awardMusicAttempt.current;
+      playFanfare(seRef.current.seVol, () => {
+        if (awardMusicAttempt.current === attempt) setAwardMusicPaused(false);
+      }).catch(() => {
+        if (awardMusicAttempt.current !== attempt) return;
+        setAwardMusicPaused(false);
+        setAwardMusicError('表彰式の音楽を再生できなかったよ。');
+      });
+    }
+  };
   useEffect(() => {
     if (award === null || award === 'done') return;
     celebrate(award);
@@ -361,7 +416,7 @@ export default function Display() {
     const t0 = touch.current; touch.current = null; if (!t0) return;
     const dx = e.clientX - t0.x, dy = e.clientY - t0.y;
     if (loc.pathname === '/ranking' && Math.abs(dy) > 70 && Math.abs(dy) > Math.abs(dx) * 1.5) {
-      nav(dy < 0 ? '/' : '/input');
+      nav(dy < 0 ? '/' : '/schedule');
       return;
     }
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx > 0 ? -1 : 1);
@@ -406,12 +461,18 @@ export default function Display() {
         <div className="d-switch">
           <div className="d-switch-modes">
             {MODES.map(([k, l]) => <button key={k} type="button" className={mode === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
-            <button type="button" className={award !== null ? 'on' : ''} onClick={() => { setAward(award === null ? 3 : null); wake(); }}>{award === null ? '🏆 表彰式' : '表彰式をとじる'}</button>
+            <button type="button" className={award !== null ? 'on' : ''} onClick={toggleAward}>{award === null ? '🏆 表彰式' : '表彰式をとじる'}</button>
             <button type="button" onClick={toggleFull}>{full ? '全画面をやめる' : '全画面'}</button>
           </div>
           <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽とモニターの設定"
             onClick={() => { setSettingsOpen((v) => !v); wake(); }}>⚙ 設定</button>
         </div>
+        {awardMusicError && (
+          <div className="award-music-error" role="alert">
+            <span>{awardMusicError}</span>
+            <button type="button" onClick={startAwardMusic}>もう一度再生</button>
+          </div>
+        )}
         {body}
         <div style={{ position: 'absolute', right: 18, bottom: 18, zIndex: 6, background: '#fff', borderRadius: 14, padding: 10, textAlign: 'center' }}>
           <QrImage text="https://mini4wd-timeattack.toyhospital-gotemba.workers.dev/" size={isPhone ? 110 : 150} />
@@ -454,7 +515,7 @@ export default function Display() {
       <button type="button" className="d-arrow l" onClick={() => go(-1)} aria-label="まえの画面">‹</button>
       <button type="button" className="d-arrow r" onClick={() => go(1)} aria-label="つぎの画面">›</button>
       <MusicBar soundOn={soundOn} setSoundOn={setSoundOn}
-        registerStop={(fn) => { musicStopRef.current = fn; }}
+        pausedForAward={awardMusicPaused} onToggleSound={toggleSound}
         registerDuck={(fn) => { musicDuckRef.current = fn; }}
         open={settingsOpen} onClose={() => { setSettingsOpen(false); if (sp.get('settings')) { const next = new URLSearchParams(sp); next.delete('settings'); setSp(next, { replace: true }); } }}
         seVol={seVol} setSeVol={setSeVol} seRank={seRank} setSeRank={setSeRank}

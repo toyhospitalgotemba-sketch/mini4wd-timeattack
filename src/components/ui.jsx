@@ -147,18 +147,18 @@ export function BottomNav() {
   const { tx } = useApp();
   const items = [
     ['/', 'home', tx('ホーム', 'ホーム')],
+    ['/machines', 'car', tx('マシン', 'マシン')],
     ['/input', 'time', tx('タイム', 'タイム')],
+    ['/schedule', 'cal', tx('予定', '予定')],
     ['/ranking', 'trophy', tx('順位', '順位')],
-    // モニターは大型画面用なので一番右に置いて差別化する
-    ['/display', 'monitor', tx('モニター', 'モニター')],
   ];
   return (
     <nav className="nav" aria-label="メニュー">
       <div className="nav-in">
         {items.map(([to, ic, label]) => (
           <NavLink key={to} to={to} end={to === '/'}
-            className={({ isActive }) => (to === '/display' ? 'nav-monitor' : '') + (isActive ? ' on' : '')}>
-            <Icon k={ic} /><span className="nav-label">{label}</span>
+            className={({ isActive }) => (isActive ? 'on' : '')}>
+            <Icon k={ic} size={38} /><span className="nav-label">{label}</span>
           </NavLink>
         ))}
       </div>

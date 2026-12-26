@@ -63,8 +63,8 @@ export default function Home() {
       <div className="grid2 home-tiles">
         <Link className="tile" to="/machines" aria-label="マシン"><Icon k="car" size={84} /><small>マシン</small></Link>
         <Link className="tile" to="/input" aria-label="タイム"><Icon k="time" size={84} /><small>タイム</small></Link>
+        <Link className="tile" to="/schedule" aria-label="予定"><Icon k="cal" size={84} /><small>予定</small></Link>
         <Link className="tile" to="/ranking" aria-label="順位"><Icon k="trophy" size={84} /><small>順位</small></Link>
-        <Link className="tile" to="/schedule" aria-label="よてい"><Icon k="cal" size={84} /><small>よてい</small></Link>
       </div>
       {profile && (
         <Dialog onClose={() => setProfile(false)} label="じぶんの なまえ">

@@ -173,30 +173,34 @@ export default function Organizer() {
 
       <section className="organizer-live" aria-label="開催中の走行会">
         <span className="organizer-live-badge">● {actualLive ? '開催中' : '次の開催'}</span>
-        <div className="organizer-live-main">
-          {loading ? 'よみこみちゅう…' : shownEvent
-            ? `${formatDateShort(shownEvent.event_date)}　${shownEvent.place || '場所未定'}`
-            : '開催がまだありません'}
+        <div className="organizer-live-row">
+          <div className="organizer-live-text">
+            <div className="organizer-live-main">
+              {loading ? 'よみこみちゅう…' : shownEvent
+                ? `${formatDateShort(shownEvent.event_date)}　${shownEvent.place || '場所未定'}`
+                : '開催がまだありません'}
+            </div>
+            {shownEvent?.course_name && <div className="organizer-live-sub">{shownEvent.course_name}{shownEvent.is_demo ? '（デモ）' : ''}</div>}
+          </div>
+          <button type="button" className="btn line sm" onClick={() => setPanel('live')}>開催中を切り替える</button>
         </div>
-        {shownEvent?.course_name && <div className="organizer-live-sub">{shownEvent.course_name}{shownEvent.is_demo ? '（デモ）' : ''}</div>}
-        <button type="button" className="btn line sm" style={{ alignSelf: 'flex-start', marginTop: 8 }} onClick={() => setPanel('live')}>開催中を切り替える</button>
       </section>
 
       <h2 className="organizer-heading">当日の運営</h2>
       <div className="grid2 organizer-tiles">
         <Link className="tile organizer-tile" to={me ? '/camera' : '/login'} state={me ? undefined : { from: '/camera' }}>
-          <span style={{ background: '#0f1b3d', borderRadius: 10, height: 52, width: '100%', position: 'relative', display: 'block' }}>
-            <span style={{ position: 'absolute', left: 10, right: 10, top: 16, borderTop: '3px solid #ffd400' }} />
-            <span style={{ position: 'absolute', left: 10, right: 10, bottom: 16, borderTop: '3px solid #ffd400' }} />
+          <span className="organizer-tile-art" style={{ background: '#0f1b3d', borderRadius: 10, height: 104, width: '100%', position: 'relative', display: 'block' }}>
+            <span style={{ position: 'absolute', left: 10, right: 10, top: 32, borderTop: '4px solid #ffd400' }} />
+            <span style={{ position: 'absolute', left: 10, right: 10, bottom: 32, borderTop: '4px solid #ffd400' }} />
           </span>
           <small>自動計測</small>
           {!me && <span className="organizer-tile-note">ログインが必要</span>}
         </Link>
         <Link className="tile organizer-tile" to={me ? '/start' : '/login'} state={me ? undefined : { from: '/start' }}>
-          <span style={{ background: '#000', borderRadius: 10, height: 52, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
-            <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
-            <span style={{ width: 26, height: 26, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
+          <span className="organizer-tile-art" style={{ background: '#000', borderRadius: 10, height: 104, width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+            <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
+            <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
+            <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
           </span>
           <small>スタートシグナル</small>
           {!me && <span className="organizer-tile-note">ログインが必要</span>}
