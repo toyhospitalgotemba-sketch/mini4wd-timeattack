@@ -26,8 +26,8 @@ export default function Machines() {
   const mine = machines.filter((m) => m.owner_id === me.id);
   const todayId = (() => { try { return JSON.parse(localStorage.getItem('m4wd-machine-' + me.id)); } catch { return null; } })();
   return (
-    <>
-      <div style={{ paddingRight: 52 }}>
+    <div className="swipe-page">
+      <div className="swipe-head" style={{ paddingRight: 52 }}>
         <PageHead title="マシン" right={<Link to="/rules" className="btn line sm">ルール</Link>} />
       </div>
       <div className="seg">
@@ -47,6 +47,6 @@ export default function Machines() {
           {machines.map((m) => <MachineCard key={m.id} m={m} owner={byPlayer[m.owner_id]?.name || '?'} />)}
         </div>
       )}
-    </>
+    </div>
   );
 }

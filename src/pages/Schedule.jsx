@@ -58,8 +58,8 @@ export default function Schedule() {
   const past = sorted.filter((e) => e.event_date < today && !e.is_live).reverse();
   const list = tab === 'up' ? upcoming : past;
   return (
-    <>
-      <PageHead title="スケジュール" />
+    <div className="swipe-page">
+      <div className="swipe-head"><PageHead title="予定" /></div>
       <div className="seg">
         <button type="button" className={tab === 'up' ? 'sel' : ''} onClick={() => setTab('up')}>{tx('これから', '今後')}</button>
         <button type="button" className={tab === 'past' ? 'sel' : ''} onClick={() => setTab('past')}>{tx('これまで', '過去')}</button>
@@ -76,6 +76,6 @@ export default function Schedule() {
         })}
         {!list.length && <p className="hint">{tab === 'up' ? tx('よていは まだ ないよ', '予定はまだありません') : tx('まだ ないよ', 'まだありません')}</p>}
       </div>
-    </>
+    </div>
   );
 }

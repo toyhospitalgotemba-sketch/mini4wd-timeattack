@@ -587,3 +587,19 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .input-page .timebox { flex: none; }
 .input-keypad { grid-template-rows: repeat(4, minmax(0, 1fr)); }
 .input-keypad .key { min-height: 0; }
+
+/* 2026-12-26: スワイプ画面の上部をそろえる */
+.swipe-page { display: flex; flex-direction: column; gap: 10px; }
+.swipe-head { height: 44px; display: flex; align-items: center; }
+.swipe-head .row { width: 100%; }
+.swipe-head .title, .input-page .swipe-head .title { font-size: 26px; line-height: 1.2; margin: 0; }
+.swipe-head .btn.sm { min-height: 40px; height: 40px; }
+.swipe-page > .seg { height: 44px; flex: none; }
+.swipe-page > .seg button { height: 100%; }
+.input-page { gap: 10px; }
+.input-page > .col { height: 44px; flex: none; justify-content: center; }
+.input-page .chip { height: 44px; min-height: 44px; }
+.powered-by img { width: 54px; height: 32px; object-fit: contain; margin-left: 0; }
+.input-page > .col .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+.input-page > .col .row::-webkit-scrollbar { display: none; }
+.input-page .chip { flex: none; }

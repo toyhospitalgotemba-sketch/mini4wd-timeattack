@@ -1,4 +1,4 @@
-import { useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from './store.jsx';
 import { BottomNav, ThemeToggle } from './components/ui.jsx';
@@ -73,6 +73,10 @@ export default function App() {
       : SWIPE_PAGES[(idx + SWIPE_PAGES.length - 1) % SWIPE_PAGES.length];
     nav(next);
   };
+  const isLoginScreen = loc.pathname.startsWith('/login') || ['/signup', '/admin-login'].includes(loc.pathname);
+  useEffect(() => {
+    document.documentElement.dataset.theme = isLoginScreen ? 'light' : (localStorage.getItem('m4wd-theme') || 'light');
+  }, [isLoginScreen, loc.pathname]);
   const hideNav = loc.pathname.startsWith('/login') || ['/signup', '/admin-login', '/display', '/ranking'].includes(loc.pathname);
   const showBottomNav = loc.pathname === '/'
     || loc.pathname.startsWith('/machines')
@@ -88,7 +92,7 @@ export default function App() {
         </Link>
       )}
       <div className="app" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} style={loc.pathname === '/start' ? { maxWidth: 'none', padding: '108px 16px 16px' } : { padding: showBottomNav ? '108px 16px 124px' : '108px 16px 24px' }}>
-        {loc.pathname !== '/ranking' && <ThemeToggle className="theme-fixed" />}
+        {loc.pathname !== '/ranking' && !isLoginScreen && <ThemeToggle className="theme-fixed" />}
         {isDemo && <div className="demo">デモモード：このブラウザの中だけに保存されます（Supabase未設定）</div>}
         {error && <div className="err">データを よみこめません: {error}</div>}
         <Routes>

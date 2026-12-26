@@ -76,13 +76,13 @@ export default function Input() {
     } catch (e) { say(e.message); }
   };
 
-  if (!ev) return <><h1 className="title">タイム</h1><p className="hint">かいさいが まだ ないよ。おとなに かいさいを つくってもらってね。</p></>;
+  if (!ev) return <><div className="swipe-head"><h1 className="title">タイム</h1></div><p className="hint">かいさいが まだ ないよ。おとなに かいさいを つくってもらってね。</p></>;
   const runs = runsInEvent(attempts, ev.id, who);
   const whoName = byPlayer[who]?.name;
 
   return (
     <div className="input-page">
-      <h1 className="title">タイム</h1>
+      <div className="swipe-head"><h1 className="title">タイム</h1></div>
 
       <div className="col">
         <div className="row wrap">
