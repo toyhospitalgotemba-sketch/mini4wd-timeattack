@@ -643,3 +643,5 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .ipod-play { position: absolute; bottom: 16px; left: 0; right: 0; font-size: 18px; font-weight: 900; }
 .ipod-center { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; border-radius: 50% !important; background: #eef1f6 !important; border: 2px solid #c9d1de !important; transform: translate(-50%, -50%); font-size: 13px; font-weight: 900; }
 .ipod-hint { text-align: center; font-size: 13px; color: #456; }
+.ipod-screen { flex: none; }
+.d-settings > * { flex-shrink: 0; }
