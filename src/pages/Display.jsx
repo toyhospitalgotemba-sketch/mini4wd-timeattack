@@ -694,6 +694,11 @@ function CourseView({ ev, phone }) {
   if (!url && !img) return <div className="empty">コースのURL未設定</div>;
   return (
     <section className={"course-view" + (phone ? " phone" : "")}>
+      <div className="course-top">
+        <div className="course-name">{name}</div>
+        {!ev?.course_url && <div className="course-length">{COURSE_LENGTH}</div>}
+      </div>
+      <div className="course-main">
       <div className="course-frame">
         {showPage && url
           ? <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />
@@ -702,13 +707,12 @@ function CourseView({ ev, phone }) {
             : <iframe title="コース" src={url} loading="lazy" referrerPolicy="no-referrer" />}
       </div>
       <aside className="course-side" style={{ paddingBottom: phone ? 170 : 230 }}>
-        <div className="course-name">{name}</div>
-        {!ev?.course_url && <div className="course-length">{COURSE_LENGTH}</div>}
         {url && (showPage
           ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>‹ コース図に もどる</button>
           : <button type="button" className="course-open" onClick={() => setShowPage(true)}>ページを開く</button>)}
         {url && <a className="course-note" href={url} target="_blank" rel="noreferrer">新しいタブで開く ↗</a>}
       </aside>
+      </div>
     </section>
   );
 }
