@@ -9,7 +9,7 @@ import { COURSE_LENGTH, COURSE_PAGE_NAME, COURSE_PAGE_URL } from '../lib/config.
 import { COURSE_IMAGE } from '../lib/courseImage.js';
 import { useTracks } from '../lib/useTracks.js';
 import { F1_POINTS, diffRanking, rankEvent, seasonChampions, seasonStandings } from '../lib/scoring.js';
-import { PODIUM_SE_OPTIONS, RANK_SE_OPTIONS, playFanfare, playPodiumChime, preloadFanfare, playUpdateChime, stopFanfare } from '../lib/fanfare.js';
+import { PODIUM_SE_OPTIONS, RANK_SE_OPTIONS, playFanfare, playPodiumChime, preloadFanfare, playUpdateChime, stopAllAudio, stopFanfare } from '../lib/fanfare.js';
 import { formatDateShort, formatGap, formatTime } from '../lib/format.js';
 
 const MEDAL = ['#ffc928', '#c9d1de', '#e0955a'];
@@ -84,20 +84,28 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
   }, [vol, ducked]);
   useEffect(() => {
     const a = ref.current; if (!a || !t) return;
-    if (playing && soundOn && !pausedForAward) a.play().catch(() => setPlaying(false)); else a.pause();
+    if (playing && soundOn && !pausedForAward) {
+      if (!a.src && a.dataset.src) a.src = a.dataset.src;
+      a.muted = false;
+      a.play().catch(() => setPlaying(false));
+    } else a.pause();
   }, [playing, soundOn, pausedForAward, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   // アプリを閉じる／画面から離れる／モニターを離れるときは、音楽を止める。
   useEffect(() => {
-    const stop = () => { setPlaying(false); ref.current?.pause(); };
+    const stop = () => { setPlaying(false); stopAllAudio(); };
     const onVisibility = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('freeze', stop);
+    window.addEventListener('blur', stop);
     window.addEventListener('pagehide', stop);
     window.addEventListener('beforeunload', stop);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('freeze', stop);
+      window.removeEventListener('blur', stop);
       window.removeEventListener('pagehide', stop);
       window.removeEventListener('beforeunload', stop);
-      ref.current?.pause();
+      stopAllAudio();
     };
   }, []);
   const randomIdx = () => tracks.length < 2 ? 0 : (() => { let n; do { n=Math.floor(Math.random()*tracks.length); } while(n===idx%tracks.length); return n; })();
@@ -135,7 +143,7 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
   };
   return (
     <>
-      {t && <audio ref={ref} src={t.url} preload="auto" onEnded={onEnded} onTimeUpdate={(e)=>{const v=e.currentTarget.currentTime; setCurrent(v);}} onLoadedMetadata={(e)=>{const v=e.currentTarget.duration; setDurations((d)=>({...d,[t.id]:v}));}} />}
+      {t && <audio ref={ref} src={t.url} data-src={t.url} preload="auto" onEnded={onEnded} onTimeUpdate={(e)=>{const v=e.currentTarget.currentTime; setCurrent(v);}} onLoadedMetadata={(e)=>{const v=e.currentTarget.duration; setDurations((d)=>({...d,[t.id]:v}));}} />}
       {open && (
         <div className="d-settings" role="dialog" aria-label="音楽とモニターの設定">
           <div className="row between">
@@ -359,18 +367,22 @@ export default function Display() {
   useEffect(() => {
     const stop = () => {
       awardMusicAttempt.current += 1;
-      stopFanfare();
+      stopAllAudio();
       setAwardMusicPaused(false);
     };
     const onVisibility = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', onVisibility);
+    document.addEventListener('freeze', stop);
+    window.addEventListener('blur', stop);
     window.addEventListener('pagehide', stop);
     window.addEventListener('beforeunload', stop);
     return () => {
       document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('freeze', stop);
+      window.removeEventListener('blur', stop);
       window.removeEventListener('pagehide', stop);
       window.removeEventListener('beforeunload', stop);
-      stopFanfare();
+      stopAllAudio();
     };
   }, []);
 
@@ -403,7 +415,7 @@ export default function Display() {
     wake();
     if (award !== null) {
       awardMusicAttempt.current += 1;
-      stopFanfare();
+      stopAllAudio();
       setAwardMusicPaused(false);
       setAwardMusicError('');
       setAward(null);
@@ -416,7 +428,7 @@ export default function Display() {
     setSoundOn(next);
     if (!next) {
       awardMusicAttempt.current += 1;
-      stopFanfare();
+      stopAllAudio();
       setAwardMusicPaused(false);
     } else if (award !== null) {
       // 音を戻したときは、表彰式の音楽もその場で始める

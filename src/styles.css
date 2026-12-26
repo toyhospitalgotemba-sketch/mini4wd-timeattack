@@ -567,3 +567,7 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 }
 .admin-pin-card { position: relative; }
 .dialog > h2 { padding-right: 52px; }
+
+/* 2026-12-26: ログイン画面下の表示を大きく */
+.powered-by { gap: 10px; font-size: 16px; margin-top: 8px; }
+.powered-by img { width: 44px; height: 44px; opacity: .95; }

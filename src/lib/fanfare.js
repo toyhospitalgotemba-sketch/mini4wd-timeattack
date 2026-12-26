@@ -21,6 +21,7 @@ let fanfareAudio = null;
 function fanfareElement() {
   if (!fanfareAudio) {
     fanfareAudio = new Audio('/sounds/champions-fanfare.mp3');
+    fanfareAudio.dataset.src = '/sounds/champions-fanfare.mp3';
     fanfareAudio.preload = 'auto';
   }
   return fanfareAudio;
@@ -37,6 +38,7 @@ export function preloadFanfare() {
 /** 表彰式の音楽「Champions Fanfare」を再生する。失敗したら Promise が失敗する。 */
 export function playFanfare(volume = 1, onEnded) {
   const audio = fanfareElement();
+  if (!audio.src && audio.dataset.src) audio.src = audio.dataset.src;
   audio.pause();
   audio.currentTime = 0;
   audio.volume = Math.max(0, Math.min(1, volume));
@@ -170,4 +172,25 @@ export function playPodiumChime(type = 'fanfare', volume = 1) {
     dur = 2.3;
   }
   return Math.round(dur * 1000);
+}
+
+
+/** アプリを離れたときに、画面内の音を全部止める。 */
+export function stopAllAudio() {
+  stopFanfare();
+  try { ctx?.suspend(); } catch { /* ignore */ }
+  try {
+    document.querySelectorAll('audio').forEach((audio) => {
+      try {
+        if (audio.src) audio.dataset.src = audio.src;
+        audio.pause();
+        audio.muted = true;
+        audio.removeAttribute('src');
+        audio.load();
+      } catch { /* ignore */ }
+    });
+  } catch { /* ignore */ }
+  try {
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = 'paused';
+  } catch { /* ignore */ }
 }

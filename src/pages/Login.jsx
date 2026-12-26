@@ -25,10 +25,9 @@ export default function Login() {
       </div>
       {isDemo && <p className="hint" style={{ textAlign: 'center' }}>デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
       <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
-      <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: 'var(--blue)', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
       <div className="powered-by">
-        <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ fontSize: 16, background: 'none', border: 'none', opacity: 0.45, padding: 4 }}>⚙️</button><span>Powered by 御殿場おもちゃ病院</span>
-        <img src={HOSPITAL_LOGO} alt="" width="28" height="28" />
+        <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ fontSize: 30, background: 'none', border: 'none', opacity: 0.65, padding: 8, lineHeight: 1 }}>⚙️</button><span>Powered by 御殿場おもちゃ病院</span>
+        <img src={HOSPITAL_LOGO} alt="" width="44" height="44" />
       </div>
     </div>
   );
