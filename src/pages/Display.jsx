@@ -574,14 +574,14 @@ function toggleFull() { document.dispatchEvent(new Event('m4wd-toggle-full')); }
 function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev, flash }) {
   const slot = (rank) => ranking.find((r) => r.rank === rank);
   const cfg = {
-    1: { ph: [260, 195], nm: 42, tm: 52, h: 190, f: 100 },
-    2: { ph: [215, 161], nm: 36, tm: 42, h: 140, f: 80 },
-    3: { ph: [215, 161], nm: 36, tm: 42, h: 110, f: 66 },
+    1: { ph: [260, 195], nm: 42, tm: 52, h: 128, f: 112 },
+    2: { ph: [215, 161], nm: 36, tm: 42, h: 108, f: 92 },
+    3: { ph: [215, 161], nm: 36, tm: 42, h: 92, f: 80 },
   };
   const renderCol = (rank) => {
     const r = slot(rank);
     const c = cfg[rank];
-    if (!r) return <div key={'empty' + rank} className="pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div></div>;
+    if (!r) return <div key={'empty' + rank} className="pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, fontSize: c.f }}>{rank}</div></div>;
     const p = byPlayer[r.playerId];
     return (
       <motion.div key={r.playerId} className={'pcol' + (flash?.playerId === r.playerId ? ' podium-flash' : '')} layout layoutId={'pc-' + r.playerId} transition={spring}>
@@ -593,7 +593,7 @@ function PodiumView({ ranking, byPlayer, byMachine, photoOf, banner, ev, flash }
           <div className="mdetail">{machineDetail(byMachine[r.machineId]).map((s, i) => <div key={i}>{s}</div>)}</div>
         )}
         <div className="tm" style={{ fontSize: c.tm, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
-        <div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div>
+        <div className="blk" style={{ height: c.h, fontSize: c.f }}>{rank}</div>
       </motion.div>
     );
   };
@@ -642,7 +642,7 @@ function AwardView({ ranking, byPlayer, byMachine, photoOf, step, phone }) {
         {[2, 1, 3].map((rank) => {
           const r = ranking.find((x) => x.rank === rank);
           const show = r && revealed.includes(rank);
-          const h = phone ? (rank === 1 ? 150 : rank === 2 ? 110 : 85) : (rank === 1 ? 300 : rank === 2 ? 210 : 160);
+          const h = phone ? (rank === 1 ? 100 : rank === 2 ? 84 : 72) : (rank === 1 ? 200 : rank === 2 ? 170 : 145);
           return (
             <div key={rank} className="pcol" style={{ width: phone ? 164 : 360 }}>
               <AnimatePresence>
@@ -659,7 +659,7 @@ function AwardView({ ranking, byPlayer, byMachine, photoOf, step, phone }) {
                   </motion.div>
                 )}
               </AnimatePresence>
-              <div className="blk" style={{ height: h, background: MEDAL_BG[rank - 1], fontSize: phone ? 64 : rank === 1 ? 140 : 100, opacity: show ? 1 : 0.25 }}>{rank}</div>
+              <div className="blk" style={{ height: h, fontSize: phone ? (rank === 1 ? 82 : rank === 2 ? 68 : 58) : (rank === 1 ? 168 : rank === 2 ? 140 : 122), opacity: show ? 1 : 0.25 }}>{rank}</div>
             </div>
           );
         })}
@@ -816,10 +816,10 @@ function PointsView({ season, year, champions, onYear, byPlayer, byMachine, mach
 /* ───── スマホ用モニター（縦長 540×960） ───── */
 function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner, flash }) {
   const slot = (rank) => ranking.find((r) => r.rank === rank);
-  const cfg = { 1: { ph: [150, 112], nm: 30, tm: 34, h: 104, f: 56 }, 2: { ph: [124, 93], nm: 26, tm: 29, h: 78, f: 44 }, 3: { ph: [124, 93], nm: 26, tm: 29, h: 60, f: 38 } };
+  const cfg = { 1: { ph: [150, 112], nm: 30, tm: 34, h: 72, f: 62 }, 2: { ph: [124, 93], nm: 26, tm: 29, h: 62, f: 52 }, 3: { ph: [124, 93], nm: 26, tm: 29, h: 54, f: 46 } };
   const col = (rank) => {
     const r = slot(rank); const c = cfg[rank];
-    if (!r) return <div key={'e' + rank} className="pcol phone-pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div></div>;
+    if (!r) return <div key={'e' + rank} className="pcol phone-pcol" style={{ opacity: 0.25 }}><div className="blk" style={{ height: c.h, fontSize: c.f }}>{rank}</div></div>;
     const m = byMachine[r.machineId];
     return (
       <motion.div key={r.playerId} className={'pcol phone-pcol' + (flash?.playerId === r.playerId ? ' podium-flash' : '')} layout transition={spring}>
@@ -829,7 +829,7 @@ function PhonePodiumView({ ranking, byPlayer, byMachine, photoOf, banner, flash 
         {m && <div className="mn" style={{ fontSize: 17 }}>{m.name}</div>}
         {machineDetail(m).length > 0 && <div className="mdetail phone">{machineDetail(m).map((s, i) => <div key={i}>{s}</div>)}</div>}
         <div className="tm" style={{ fontSize: c.tm, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
-        <div className="blk" style={{ height: c.h, background: MEDAL_BG[rank - 1], fontSize: c.f }}>{rank}</div>
+        <div className="blk" style={{ height: c.h, fontSize: c.f }}>{rank}</div>
       </motion.div>
     );
   };
