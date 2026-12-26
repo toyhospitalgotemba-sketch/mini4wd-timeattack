@@ -28,7 +28,7 @@ export default function Machines() {
   return (
     <div className="swipe-page">
       <div className="swipe-head" style={{ paddingRight: 52 }}>
-        <PageHead title="マシン" right={<Link to="/rules" className="btn line sm">ルール</Link>} />
+        <PageHead title="マシン" right={<Link to="/rules" className="btn line sm rules-icon" aria-label="ルール" title="ルール"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z" /><path d="M4 19a2 2 0 0 1 2-2h13" /></svg></Link>} />
       </div>
       <div className="seg">
         <button type="button" className={tab === 'mine' ? 'sel' : ''} onClick={() => setTab('mine')}>{tx('じぶんの マシン', '自分のマシン')}</button>
