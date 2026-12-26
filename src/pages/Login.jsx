@@ -1,51 +1,84 @@
 import { useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useApp } from '../store.jsx';
-import { Avatar, PinPad } from '../components/ui.jsx';
+import { Avatar, PageHead, PinPad } from '../components/ui.jsx';
 import { MAIN_LOGO, HOSPITAL_LOGO } from '../lib/logoImage.js';
 import { unlockAdmin } from '../lib/adminSession.js';
 
 export default function Login() {
-  const { players, api, isDemo } = useApp();
+  const { players, isDemo } = useApp();
   const nav = useNavigate();
   const loc = useLocation();
-  const [who, setWho] = useState(null);
-  const [err, setErr] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [adminOpen,setAdminOpen]=useState(false);
   const list = players.filter((p) => !p.is_guest && !p.hidden);
 
-  const submit = async (pin) => {
-    setBusy(true); setErr('');
-    try { await api.signIn(who.name, pin); nav(loc.state?.from || '/', { replace: true }); }
-    catch (e) { setErr(e.message); }
-    finally { setBusy(false); }
-  };
   return (
     <div className="auth login-page">
       <img className="main-logo" src={MAIN_LOGO} alt="ミニ四駆とコースのロゴ" />
       <p className="hint" style={{ textAlign: 'center' }}>じぶんの なまえを えらんで、4けたの ばんごう</p>
       <div className="login-names">
         {list.map((p) => (
-          <button key={p.id} type="button" onClick={() => { setWho(p); setErr(''); }}
-            style={{ height: 84, borderRadius: 12, border: `3px solid ${who?.id === p.id ? 'var(--blue)' : 'var(--line)'}`, background: who?.id === p.id ? '#e6edff' : 'var(--card)', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontWeight: 800, fontSize: 17 }}>
+          <button key={p.id} type="button" onClick={() => nav(`/login/${p.id}`, { state: loc.state })}
+            style={{ height: 84, borderRadius: 12, border: '3px solid var(--line)', background: 'var(--card)', color: 'inherit', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, fontWeight: 800, fontSize: 17 }}>
             <Avatar name={p.name} size={36} />{p.name}
           </button>
         ))}
       </div>
-      {who && (
-        <div className="card" style={{ alignItems: 'stretch' }}>
-          <div className="label" style={{ textAlign: 'center' }}>{who.name} の ばんごう</div>
-          <PinPad key={who.id} onComplete={submit} error={err} disabled={busy} />
-        </div>
-      )}
       {isDemo && <p className="hint" style={{ textAlign: 'center' }}>デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
       <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
       <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: 'var(--blue)', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
-      {adminOpen && (<div className="card admin-pin-card" style={{alignItems:"stretch"}}><button type="button" className="dialog-close" onClick={()=>setAdminOpen(false)} aria-label="とじる">×</button><div className="label" style={{textAlign:"center"}}>管理者の ばんごう</div><PinPad key="admin" onComplete={async (pin)=>{ if(await unlockAdmin(pin)){ nav("/organizer"); } else setErr("ばんごうが ちがうよ"); }} error={err} /></div>)}
       <div className="powered-by">
-        <button type="button" aria-label="管理者" onClick={()=>setAdminOpen(true)} style={{fontSize:16,background:"none",border:"none",opacity:0.45,padding:4}}>⚙️</button><span>Powered by 御殿場おもちゃ病院</span>
+        <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ fontSize: 16, background: 'none', border: 'none', opacity: 0.45, padding: 4 }}>⚙️</button><span>Powered by 御殿場おもちゃ病院</span>
         <img src={HOSPITAL_LOGO} alt="" width="28" height="28" />
+      </div>
+    </div>
+  );
+}
+
+export function ParticipantPin() {
+  const { players, api, loading } = useApp();
+  const { playerId } = useParams();
+  const nav = useNavigate();
+  const loc = useLocation();
+  const [err, setErr] = useState('');
+  const [busy, setBusy] = useState(false);
+  const who = players.find((p) => p.id === playerId);
+
+  const submit = async (pin) => {
+    if (!who) return;
+    setBusy(true); setErr('');
+    try { await api.signIn(who.name, pin); nav(loc.state?.from || '/', { replace: true }); }
+    catch (e) { setErr(e.message); }
+    finally { setBusy(false); }
+  };
+
+  return (
+    <div className="auth pin-page">
+      <PageHead title="ばんごう" right={<Link to="/login" state={loc.state} className="rules-close" aria-label="とじる">×</Link>} />
+      {loading && !who ? <p className="hint">よみこみちゅう…</p> : who ? (
+        <div className="card" style={{ alignItems: 'stretch' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 8 }}>
+            <Avatar name={who.name} size={64} />
+            <div className="label" style={{ textAlign: 'center' }}>{who.name} の ばんごう</div>
+          </div>
+          <PinPad key={who.id} onComplete={submit} error={err} disabled={busy} />
+        </div>
+      ) : <p className="hint">名前が見つからなかったよ。×で戻ってね。</p>}
+    </div>
+  );
+}
+
+export function AdminPin() {
+  const nav = useNavigate();
+  const [err, setErr] = useState('');
+
+  return (
+    <div className="auth pin-page">
+      <PageHead title="管理者の ばんごう" right={<Link to="/login" className="rules-close" aria-label="とじる">×</Link>} />
+      <div className="card" style={{ alignItems: 'stretch' }}>
+        <PinPad key="admin" onComplete={async (pin) => {
+          if (await unlockAdmin(pin)) nav('/organizer');
+          else setErr('ばんごうが ちがうよ');
+        }} error={err} />
       </div>
     </div>
   );

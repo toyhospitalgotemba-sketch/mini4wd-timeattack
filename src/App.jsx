@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { Link, Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from './store.jsx';
 import { BottomNav, ThemeToggle } from './components/ui.jsx';
-import Login from './pages/Login.jsx';
+import Login, { AdminPin, ParticipantPin } from './pages/Login.jsx';
 import Signup from './pages/Signup.jsx';
 import Home from './pages/Home.jsx';
 import Input from './pages/Input.jsx';
@@ -73,7 +73,7 @@ export default function App() {
       : SWIPE_PAGES[(idx + SWIPE_PAGES.length - 1) % SWIPE_PAGES.length];
     nav(next);
   };
-  const hideNav = ['/login', '/signup', '/display', '/ranking'].includes(loc.pathname);
+  const hideNav = loc.pathname.startsWith('/login') || ['/signup', '/admin-login', '/display', '/ranking'].includes(loc.pathname);
   const showBottomNav = loc.pathname === '/'
     || loc.pathname.startsWith('/machines')
     || loc.pathname === '/input'
@@ -93,6 +93,8 @@ export default function App() {
         {error && <div className="err">データを よみこめません: {error}</div>}
         <Routes>
           <Route path="/login" element={<Login />} />
+          <Route path="/login/:playerId" element={<ParticipantPin />} />
+          <Route path="/admin-login" element={<AdminPin />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/rules" element={<Rules />} />
           <Route path="/" element={<Guard><Home /></Guard>} />

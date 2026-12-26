@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { Chevron, Dialog, Icon, PageHead, PinPad, useToast } from '../components/ui.jsx';
 import { formatDateShort, todayStr } from '../lib/format.js';
-import { changeAdminPin, hasAdminSession, lockAdmin, unlockAdmin } from '../lib/adminSession.js';
+import { changeAdminPin, hasAdminSession, unlockAdmin } from '../lib/adminSession.js';
 
 function EventRows({ events, onSetLive, busyId, showEdit }) {
   if (!events.length) return <p className="hint">まだ開催がありません</p>;
@@ -136,10 +136,6 @@ export default function Organizer() {
   };
 
   const backTo = me || meId ? '/' : '/login';
-  const closeOrganizer = () => {
-    lockAdmin();
-    nav(backTo, { replace: true });
-  };
   const openPinChange = () => {
     setPinStep('current'); setPinCurrent(''); setPinNew(''); setPinChangeError('');
     setPanel('pin');
@@ -194,11 +190,6 @@ export default function Organizer() {
       <PageHead
         title="主催者ページ"
         back={backTo}
-        right={(
-          <button type="button" className="gear-btn" aria-label="主催者ページを閉じる" onClick={closeOrganizer}>
-            <Icon k="gear" size={26} />
-          </button>
-        )}
       />
 
       <section className="organizer-live" aria-label="開催中の走行会">

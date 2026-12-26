@@ -29,14 +29,14 @@ create table if not exists public.app_settings (
 alter table public.app_settings enable row level security;
 
 insert into public.app_settings (key, value)
-values ('admin_pin_hash', '$6$901ab66c070d10b4$fhce7.DcA9jYLaW.fbFssPPIrEXxQOx5p5YMg.jAq2n7PjuFec7T0XshzSdaSK9YcM9AlL9Hwyhnsax.VZwwO1')
+values ('admin_pin_hash', '$2a$10$BXafkor30LXuA7BtiV3d7OkfhfixhHZ4GM6PLcMjXce6EgKa4J6Mu')
 on conflict (key) do nothing;
 
 create or replace function public.verify_admin_pin(p_pin text)
 returns boolean
 language sql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
   select exists (
     select 1
@@ -50,7 +50,7 @@ create or replace function public.change_admin_pin(p_current text, p_new text)
 returns boolean
 language plpgsql
 security definer
-set search_path = public
+set search_path = public, extensions
 as $$
 begin
   if p_new !~ '^[0-9]{4}$' then
