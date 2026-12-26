@@ -25,7 +25,12 @@ export default function Rules() {
   const { mode, me } = useApp();
   return (
     <>
-      <PageHead title={mode === 'kid' ? 'ミニ四駆の ルール' : 'ミニ四駆 走行ルール'} back={me ? '/' : '/login'} />
+      <div style={{ paddingRight: 52 }}>
+        <PageHead
+          title={mode === 'kid' ? 'ミニ四駆の ルール' : 'ミニ四駆 走行ルール'}
+          right={<Link to={me ? '/machines' : '/login'} className="rules-close" aria-label="ルールを閉じる">×</Link>}
+        />
+      </div>
       {mode === 'kid' ? (
         <div className="col" style={{ gap: 12 }}>
           {KID.map(([t, b], i) => (

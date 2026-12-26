@@ -46,7 +46,7 @@ function OrganizerGuard({ children, needsLogin = false }) {
   return children;
 }
 
-const SWIPE_PAGES = ['/', '/machines', '/input', '/schedule', '/ranking'];
+const SWIPE_PAGES = ['/', '/machines', '/input', '/schedule'];
 
 export default function App() {
   const { error, isDemo } = useApp();

@@ -82,10 +82,7 @@ export default function Input() {
 
   return (
     <div className="input-page">
-      <div className="row between" style={{ alignItems: 'center', paddingRight: 52 }}>
-        <h1 className="title">タイム</h1>
-        <Link to="/rules" className="btn line sm">ルール</Link>
-      </div>
+      <h1 className="title">タイム</h1>
 
       <div className="col">
         <div className="label">{tx('だれの タイム？', '誰のタイム？')}</div>

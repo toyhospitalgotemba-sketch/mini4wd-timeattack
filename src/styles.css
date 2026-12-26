@@ -545,3 +545,12 @@ html[data-theme="dark"] .organizer-row-icon { background: #22336b; color: #7fb2f
   max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 html[data-theme="dark"] .home-event { background: #22336b; }
+
+/* 2026-12-26: ルール画面の右上× */
+.rules-close {
+  flex: none; width: 44px; height: 44px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--card); border: 2px solid var(--line);
+  color: var(--navy); font-size: 30px; font-weight: 800; line-height: 1;
+  text-decoration: none;
+}

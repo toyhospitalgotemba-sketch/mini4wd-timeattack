@@ -27,7 +27,9 @@ export default function Machines() {
   const todayId = (() => { try { return JSON.parse(localStorage.getItem('m4wd-machine-' + me.id)); } catch { return null; } })();
   return (
     <>
-      <PageHead title={tx('マシン ライブラリ', 'マシンライブラリ')} />
+      <div style={{ paddingRight: 52 }}>
+        <PageHead title="マシン" right={<Link to="/rules" className="btn line sm">ルール</Link>} />
+      </div>
       <div className="seg">
         <button type="button" className={tab === 'mine' ? 'sel' : ''} onClick={() => setTab('mine')}>{tx('じぶんの マシン', '自分のマシン')}</button>
         <button type="button" className={tab === 'all' ? 'sel' : ''} onClick={() => setTab('all')}>{tx('みんなの マシン', 'みんなのマシン')}</button>
