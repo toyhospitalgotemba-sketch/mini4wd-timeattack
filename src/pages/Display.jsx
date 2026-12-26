@@ -72,6 +72,9 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
   const [repeat, setRepeat] = useState(() => localStorage.getItem('m4wd-repeat') || 'all');
   const [shuffle, setShuffle] = useState(() => localStorage.getItem('m4wd-shuffle') === 'on');
   const [upBusy, setUpBusy] = useState(false);
+  const [selected, setSelected] = useState(0);
+  const wheelRef = useRef({ angle: null, acc: 0 });
+  useEffect(() => { setSelected(idx); }, [idx]);
   const t = tracks.length ? tracks[idx % tracks.length] : null;
   useEffect(() => { localStorage.setItem('m4wd-repeat', repeat); }, [repeat]);
   useEffect(() => { localStorage.setItem('m4wd-shuffle', shuffle ? 'on' : 'off'); }, [shuffle]);
@@ -150,6 +153,28 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
             <h2>♪ 音楽</h2>
             <button type="button" className="d-set-close" onClick={onClose} aria-label="とじる">×</button>
           </div>
+          <div className="ipod-screen">
+            <div className="ipod-status"><span>♪ 音楽</span><span className="ipod-icons"><span aria-label="Wi-Fi満タン">📶</span><span className="ipod-battery" aria-label="電池満タン"><i /></span></span></div>
+            <div className="ipod-list">
+              {tracks.length ? tracks.map((tr, i) => (
+                <button key={tr.id} type="button" className={'ipod-track' + (i === selected ? ' selected' : '')} onClick={() => { setSelected(i); playTrack(i); }}>
+                  <span>{i + 1}. {tr.title}</span><span>{i === idx && playing ? '▶' : fmtDur(durations[tr.id])}</span>
+                </button>
+              )) : <div className="ipod-empty">曲がありません</div>}
+            </div>
+            <div className="ipod-now">{t ? `${fmtDur(current)} / ${fmtDur(durations[t.id])}` : ''}</div>
+          </div>
+          <div className="ipod-wheel" role="slider" aria-label="ホイールを回して選曲" aria-valuemin="1" aria-valuemax={Math.max(1, tracks.length)} aria-valuenow={selected + 1}
+            onPointerDown={(e) => { e.currentTarget.setPointerCapture?.(e.pointerId); const r = e.currentTarget.getBoundingClientRect(); wheelRef.current.angle = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); wheelRef.current.acc = 0; }}
+            onPointerMove={(e) => { if (wheelRef.current.angle === null || !tracks.length) return; const r = e.currentTarget.getBoundingClientRect(); const a = Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)); let d = a - wheelRef.current.angle; if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2; wheelRef.current.angle = a; wheelRef.current.acc += d; const step = Math.PI / 7; while (wheelRef.current.acc > step) { wheelRef.current.acc -= step; setSelected((v) => Math.min(tracks.length - 1, v + 1)); } while (wheelRef.current.acc < -step) { wheelRef.current.acc += step; setSelected((v) => Math.max(0, v - 1)); } }}
+            onPointerUp={() => { wheelRef.current.angle = null; }} onPointerCancel={() => { wheelRef.current.angle = null; }}>
+            <button type="button" className="ipod-menu" onClick={onClose}>MENU</button>
+            <button type="button" className="ipod-prev" onClick={prev} aria-label="前の曲">⏮</button>
+            <button type="button" className="ipod-next" onClick={next} aria-label="次の曲">⏭</button>
+            <button type="button" className="ipod-play" onClick={() => { setPlaying((v) => !v); if (!soundOn) setSoundOn(true); }} aria-label="再生と一時停止">▶❚❚</button>
+            <button type="button" className="ipod-center" onClick={() => tracks[selected] && playTrack(selected)}>決定</button>
+          </div>
+          <div className="ipod-hint">ホイールをくるくる回して選曲、真ん中を押して再生</div>
           <div className="d-set-sec">
             <div className="d-set-label">音</div>
             <button type="button" className={'d-set-btn' + (soundOn ? ' on' : '')}

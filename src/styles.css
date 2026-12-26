@@ -624,3 +624,22 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .d-settings { left: 50%; right: auto; top: 50%; bottom: auto; transform: translate(-50%, -50%); width: min(540px, calc(100vw - 24px)); max-height: 92vh; border-radius: 36px; background: linear-gradient(180deg, #f7f8fa, #d9dee7); border: 2px solid #c9d1de; padding: 22px; }
 .d-settings h2 { text-align: center; }
 .d-set-sec { background: rgba(255,255,255,.72); border: 1px solid #d5dbe7; border-radius: 18px; padding: 14px; }
+.ipod-screen { background: #f4f7ff; border: 3px solid #2b3d73; border-radius: 16px; overflow: hidden; box-shadow: inset 0 0 0 2px #fff; }
+.ipod-status { background: #dbe6ff; padding: 8px 12px; font-weight: 900; display: flex; justify-content: space-between; align-items: center; }
+.ipod-icons { display: inline-flex; align-items: center; gap: 8px; }
+.ipod-battery { width: 34px; height: 16px; border: 2px solid #24304d; border-radius: 4px; padding: 2px; display: inline-block; position: relative; }
+.ipod-battery::after { content: ""; position: absolute; right: -6px; top: 3px; width: 3px; height: 6px; background: #24304d; border-radius: 0 2px 2px 0; }
+.ipod-battery i { display: block; width: 100%; height: 100%; background: #22c55e; border-radius: 2px; }
+.ipod-list { max-height: 220px; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.ipod-track { border: 0; background: transparent; color: #123; font: inherit; font-size: 15px; font-weight: 700; text-align: left; padding: 7px 8px; border-radius: 8px; display: flex; justify-content: space-between; gap: 12px; cursor: pointer; }
+.ipod-track.selected { background: #0057b8; color: #fff; font-weight: 900; }
+.ipod-track span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ipod-now { padding: 0 12px 10px; font-size: 12px; color: #456; text-align: right; }
+.ipod-wheel { width: 210px; height: 210px; border-radius: 50%; background: #fff; border: 2px solid #c9d1de; margin: 6px auto 0; position: relative; color: #456; box-shadow: inset 0 3px 10px rgba(0,0,0,.10), 0 8px 18px rgba(0,0,0,.12); touch-action: none; flex: none; }
+.ipod-wheel button { border: 0; background: none; color: #456; font: inherit; cursor: pointer; }
+.ipod-menu { position: absolute; top: 16px; left: 0; right: 0; font-size: 12px; font-weight: 900; letter-spacing: 3px; }
+.ipod-prev { position: absolute; left: 14px; top: 88px; font-size: 22px; }
+.ipod-next { position: absolute; right: 14px; top: 88px; font-size: 22px; }
+.ipod-play { position: absolute; bottom: 16px; left: 0; right: 0; font-size: 18px; font-weight: 900; }
+.ipod-center { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; border-radius: 50% !important; background: #eef1f6 !important; border: 2px solid #c9d1de !important; transform: translate(-50%, -50%); font-size: 13px; font-weight: 900; }
+.ipod-hint { text-align: center; font-size: 13px; color: #456; }
