@@ -572,3 +572,6 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .powered-by { gap: 10px; font-size: 16px; margin-top: 8px; }
 .powered-by img { width: 44px; height: 44px; opacity: .95; }
 .powered-text { display: flex; flex-direction: column; align-items: center; line-height: 1.25; white-space: nowrap; }
+.powered-text { align-items: flex-start; line-height: 1.05; }
+.powered-text span:first-child { font-size: 14px; }
+.powered-text span:last-child { font-size: 16px; }

@@ -26,7 +26,18 @@ export default function Login() {
       {isDemo && <p className="hint" style={{ textAlign: 'center' }}>デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
       <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
       <div className="powered-by">
-        <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ fontSize: 30, background: 'none', border: 'none', opacity: 0.65, padding: 8, lineHeight: 1 }}>⚙️</button><span className="powered-text"><span>Powered by</span><span>御殿場おもちゃ病院</span></span>
+        <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ background: 'none', border: 'none', padding: 4, lineHeight: 0 }}>
+          <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+            <circle cx="24" cy="24" r="21" fill="#20242c" />
+            <circle cx="24" cy="24" r="16.5" fill="none" stroke="#596273" strokeWidth="2" strokeDasharray="3 3" />
+            <circle cx="24" cy="24" r="12" fill="#d9dee8" />
+            <g stroke="#7d8798" strokeWidth="3" strokeLinecap="round">
+              <path d="M24 14v20M14 24h20M17 17l14 14M31 17L17 31" />
+            </g>
+            <circle cx="24" cy="24" r="4" fill="#0057b8" />
+            <circle cx="24" cy="24" r="1.6" fill="#fff" />
+          </svg>
+        </button><span className="powered-text"><span>Powered by</span><span>御殿場おもちゃ病院</span></span>
         <img src={HOSPITAL_LOGO} alt="" width="44" height="44" />
       </div>
     </div>
