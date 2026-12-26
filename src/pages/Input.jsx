@@ -106,7 +106,6 @@ export default function Input() {
         <button type="button" className="key g" aria-label="ひとつけす" onClick={() => setBuf((b) => b.slice(0, -1))}>⌫</button>
       </div>
 
-      <button type="button" className="btn out big courseout-btn" disabled={busy || !ev} onClick={() => request('out')}>⚠ コースアウト</button>
       <ModeToggle />
 
       {sheet && (

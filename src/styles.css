@@ -603,3 +603,4 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .input-page > .col .row { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
 .input-page > .col .row::-webkit-scrollbar { display: none; }
 .input-page .chip { flex: none; }
+.powered-by img { width: 48px; height: 28px; }
