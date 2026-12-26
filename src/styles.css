@@ -571,3 +571,4 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 /* 2026-12-26: ログイン画面下の表示を大きく */
 .powered-by { gap: 10px; font-size: 16px; margin-top: 8px; }
 .powered-by img { width: 44px; height: 44px; opacity: .95; }
+.powered-text { display: flex; flex-direction: column; align-items: center; line-height: 1.25; white-space: nowrap; }

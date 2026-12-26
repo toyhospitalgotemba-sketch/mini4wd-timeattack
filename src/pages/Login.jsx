@@ -26,7 +26,7 @@ export default function Login() {
       {isDemo && <p className="hint" style={{ textAlign: 'center' }}>デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
       <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
       <div className="powered-by">
-        <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ fontSize: 30, background: 'none', border: 'none', opacity: 0.65, padding: 8, lineHeight: 1 }}>⚙️</button><span>Powered by 御殿場おもちゃ病院</span>
+        <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ fontSize: 30, background: 'none', border: 'none', opacity: 0.65, padding: 8, lineHeight: 1 }}>⚙️</button><span className="powered-text"><span>Powered by</span><span>御殿場おもちゃ病院</span></span>
         <img src={HOSPITAL_LOGO} alt="" width="44" height="44" />
       </div>
     </div>
