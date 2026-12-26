@@ -18,8 +18,8 @@ const MEDAL_BG = [
   'linear-gradient(180deg, #f4f7fb 0%, #c9d1de 18%, #9aa7ba 55%, #6f7d92 100%)',
   'linear-gradient(180deg, #f6c79b 0%, #e0955a 18%, #c06a2e 55%, #8a4a1c 100%)',
 ];
-const MODES = [['list', 'ランキング'], ['podium', 'トップ3'], ['points', '年間'], ['course', 'コース']];
-const VIEWS = ['list', 'podium', 'points', 'course'];
+const MODES = [['list', '順位'], ['points', 'ポイント'], ['course', 'コース']];
+const VIEWS = ['list', 'points', 'course'];
 const spring = { type: 'spring', stiffness: 260, damping: 28 };
 const PART_LABELS = [['chassis', 'シャーシ'], ['motor', 'モーター'], ['tire', 'タイヤ'], ['roller', 'ローラー']];
 const machineDetail = (m) => m ? [...PART_LABELS.filter(([k]) => m.parts?.[k]).map(([k, l]) => `${l}: ${m.parts[k]}`), ...(m.comment ? [m.comment] : [])] : [];
@@ -268,7 +268,8 @@ export default function Display() {
   const goRef = useRef(() => {});
   const touch = useRef(null);
   const [active, setActive] = useState(true);
-  const [award, setAward] = useState(null); // null | 3 | 2 | 1 | 'done'
+  const [award, setAward] = useState(null);
+  const [confirmFinish, setConfirmFinish] = useState(false); // null | 3 | 2 | 1 | 'done'
   const [awardMusicPaused, setAwardMusicPaused] = useState(false);
   const [awardMusicError, setAwardMusicError] = useState('');
   const awardMusicAttempt = useRef(0);
@@ -495,7 +496,6 @@ export default function Display() {
           </Link>
         )}
         {ev?.is_live && <span className="d-live">LIVE</span>}
-        <h1>{({ podium: 'トップ3', list: 'ランキング', points: `${year}年 年間`, course: 'コース' })[shown] || 'トップ3'}</h1>
       </div>
       <div className="d-sub">{ev ? `${formatDateShort(ev.event_date)}　${ev.place || ''}` : ''}{shown === 'points' ? `　ベスト6戦の ごうけい` : ''}</div>
     </header>
@@ -526,7 +526,7 @@ export default function Display() {
             {MODES.map(([k, l]) => <button key={k} type="button" className={shown === k ? 'on' : ''} onClick={() => { setMode(k); setHoldPodium(false); wake(); }}>{l}</button>)}
             <button type="button" className={mode === 'auto' ? 'on' : ''} aria-label="自動再生" title="自動再生" onClick={() => { setMode('auto'); setHoldPodium(false); wake(); }}>▶</button>
             <button type="button" className={mode !== 'auto' ? 'on' : ''} aria-label="自動再生を停止" title="停止" onClick={() => { setMode(shown); setHoldPodium(false); wake(); }}>■</button>
-            <button type="button" className={award !== null ? 'on' : ''} onClick={toggleAward}>{award === null ? '🏆 表彰式' : '表彰式をとじる'}</button>
+            {award !== null && <button type="button" className="on" onClick={toggleAward}>結果をとじる</button>}
           </div>
           <button type="button" className={'d-gear' + (settingsOpen ? ' on' : '')} aria-label="音楽"
             onClick={() => { setSettingsOpen((v) => !v); wake(); }}>♪ 音楽</button>
@@ -538,6 +538,20 @@ export default function Display() {
           </div>
         )}
         {body}
+        {shown === 'list' && award === null && (
+          <button type="button" className="race-finish" onClick={() => setConfirmFinish(true)}>レース終了</button>
+        )}
+        {confirmFinish && (
+          <div className="finish-confirm" role="dialog" aria-label="順位の確定">
+            <div className="finish-confirm-card">
+              <div className="finish-confirm-title">順位を確定しますか？</div>
+              <div className="finish-confirm-actions">
+                <button type="button" className="finish-yes" onClick={() => { setConfirmFinish(false); if (award === null) toggleAward(); }}>はい</button>
+                <button type="button" className="finish-no" onClick={() => setConfirmFinish(false)}>いいえ</button>
+              </div>
+            </div>
+          </div>
+        )}
         <div style={{ position: 'absolute', right: 18, bottom: 18, zIndex: 6, background: '#fff', borderRadius: 14, padding: 10, textAlign: 'center' }}>
           <QrImage text="https://mini4wd-timeattack.toyhospital-gotemba.workers.dev/" size={isPhone ? 110 : 150} />
           <div style={{ fontSize: isPhone ? 15 : 19, fontWeight: 800, color: '#0b2a5b', marginTop: 4 }}>アプリはこちら</div>
@@ -656,7 +670,7 @@ function AwardView({ ranking, byPlayer, byMachine, photoOf, step, phone }) {
   const current = step === 'done' ? null : ranking.find((r) => r.rank === step);
   return (
     <section className="award-wrap">
-      <h2 className="award-title">{step === 'done' ? '🏆 ひょうしょう 🏆' : `${step}い の はっぴょう！`}</h2>
+      <h2 className="award-title">{step === 'done' ? '🏆 結果 🏆' : `結果　${step}い の はっぴょう！`}</h2>
       <div className="podium-row award-row">
         {[2, 1, 3].map((rank) => {
           const r = ranking.find((x) => x.rank === rank);
@@ -675,6 +689,7 @@ function AwardView({ ranking, byPlayer, byMachine, photoOf, step, phone }) {
                       <div className="mdetail">{machineDetail(byMachine[r.machineId]).map((s, i) => <div key={i}>{s}</div>)}</div>
                     )}
                     <div className="tm" style={{ fontSize: phone ? 34 : rank === 1 ? 64 : 52, color: MEDAL[rank - 1] }}>{formatTime(r.timeMs)}</div>
+                    <div className="award-points">+{F1_POINTS[rank - 1]} ポイント</div>
                   </motion.div>
                 )}
               </AnimatePresence>

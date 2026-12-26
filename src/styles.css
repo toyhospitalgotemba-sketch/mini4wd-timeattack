@@ -645,3 +645,13 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .ipod-hint { text-align: center; font-size: 13px; color: #456; }
 .ipod-screen { flex: none; }
 .d-settings > * { flex-shrink: 0; }
+.race-finish { position: absolute; right: 210px; bottom: 28px; z-index: 7; border: 0; border-radius: 999px; background: #e11; color: #fff; font: inherit; font-size: 30px; font-weight: 900; padding: 16px 34px; cursor: pointer; box-shadow: 0 12px 28px rgba(0,0,0,.35); }
+.display-root.phone .race-finish { right: 150px; bottom: 24px; font-size: 24px; padding: 13px 24px; }
+.finish-confirm { position: absolute; inset: 0; z-index: 20; background: rgba(5,10,30,.72); display: flex; align-items: center; justify-content: center; }
+.finish-confirm-card { background: #fff; color: #123; border-radius: 24px; padding: 36px 44px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
+.finish-confirm-title { font-size: 42px; font-weight: 900; margin-bottom: 26px; }
+.finish-confirm-actions { display: flex; gap: 16px; justify-content: center; }
+.finish-confirm-actions button { border: 0; border-radius: 999px; font: inherit; font-size: 28px; font-weight: 900; padding: 14px 38px; cursor: pointer; }
+.finish-yes { background: #0057b8; color: #fff; }
+.finish-no { background: #e8edf7; color: #123; }
+.award-points { font-size: 34px; font-weight: 900; color: #ffd400; }
