@@ -85,26 +85,12 @@ export default function Input() {
       <h1 className="title">タイム</h1>
 
       <div className="col">
-        <div className="label">{tx('だれの タイム？', '誰のタイム？')}</div>
         <div className="row wrap">
           {visible.map((id) => (
             <button key={id} type="button" className={'chip' + (id === who ? ' sel' : '')} onClick={() => choose(id)}>{byPlayer[id].name}{id === me.id ? ' ★' : ''}</button>
           ))}
           <button type="button" className="chip dash" onClick={() => setSheet(true)}>{tx('ほかの人 ＋', 'ほかの人 ＋')}</button>
         </div>
-      </div>
-
-      <div className="col">
-        <div className="label">{tx('きょうの マシン', '今日のマシン')}</div>
-        {myMachines.length ? (
-          <div className="row" style={{ overflowX: 'auto', paddingBottom: 2 }}>
-            {myMachines.map((m) => (
-              <button key={m.id} type="button" className={'chip m' + (m.id === machineId ? ' sel' : '')} onClick={() => setMachineId(m.id)}>{m.name}</button>
-            ))}
-          </div>
-        ) : (
-          <p className="hint">{tx('マシンが まだ ないよ', 'マシンがまだありません')}</p>
-        )}
       </div>
 
       <div className="timebox">
