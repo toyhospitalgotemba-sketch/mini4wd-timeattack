@@ -42,7 +42,7 @@ export default function Login() {
       {isDemo && <p className="hint" style={{ textAlign: 'center' }}>デモモードの ばんごうは どの人も <b>1234</b> です。</p>}
       <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
       <p className="hint" style={{ textAlign: 'center' }}><Link to="/rules" style={{ color: 'var(--blue)', fontWeight: 800 }}>ミニ四駆の ルール</Link></p>
-      {adminOpen && (<div className="card" style={{alignItems:"stretch"}}><div className="label" style={{textAlign:"center"}}>管理者の ばんごう</div><PinPad key="admin" onComplete={(pin)=>{ if(unlockAdmin(pin)){ nav("/organizer"); } else setErr("ばんごうが ちがうよ"); }} error={err} /><button type="button" className="btn line" onClick={()=>setAdminOpen(false)}>とじる</button></div>)}
+      {adminOpen && (<div className="card admin-pin-card" style={{alignItems:"stretch"}}><button type="button" className="dialog-close" onClick={()=>setAdminOpen(false)} aria-label="とじる">×</button><div className="label" style={{textAlign:"center"}}>管理者の ばんごう</div><PinPad key="admin" onComplete={async (pin)=>{ if(await unlockAdmin(pin)){ nav("/organizer"); } else setErr("ばんごうが ちがうよ"); }} error={err} /></div>)}
       <div className="powered-by">
         <button type="button" aria-label="管理者" onClick={()=>setAdminOpen(true)} style={{fontSize:16,background:"none",border:"none",opacity:0.45,padding:4}}>⚙️</button><span>Powered by 御殿場おもちゃ病院</span>
         <img src={HOSPITAL_LOGO} alt="" width="28" height="28" />

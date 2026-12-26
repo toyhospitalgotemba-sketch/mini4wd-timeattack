@@ -125,8 +125,7 @@ export default function Input() {
 
       {sheet && (
         <Dialog bottom onClose={() => { setSheet(false); setAdding(false); }} label="ほかの人をえらぶ">
-          <div className="row between"><h2 className="label" style={{ fontSize: 22 }}>ほかの人を えらぶ</h2>
-            <button type="button" className="btn line sm" onClick={() => { setSheet(false); setAdding(false); }}>とじる</button></div>
+          <h2 className="label" style={{ fontSize: 22 }}>ほかの人を えらぶ</h2>
           <div className="row wrap">
             {pool.map((p) => <button key={p.id} type="button" className="chip" onClick={() => choose(p.id)}>{p.name}</button>)}
             {!pool.length && <p className="hint">ほかに だれも いないよ</p>}

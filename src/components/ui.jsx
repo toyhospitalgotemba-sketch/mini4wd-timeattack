@@ -45,7 +45,7 @@ export function Dialog({ children, onClose, bottom, label }) {
   }, [onClose]);
   return (
     <div className={'back-drop' + (bottom ? ' bottom' : '')} onMouseDown={(e) => e.target === e.currentTarget && onClose?.()}>
-      <div className="dialog" role="dialog" aria-label={label}>{children}</div>
+      <div className="dialog" role="dialog" aria-label={label}><button type="button" className="dialog-close" onClick={onClose} aria-label="とじる">×</button>{children}</div>
     </div>
   );
 }

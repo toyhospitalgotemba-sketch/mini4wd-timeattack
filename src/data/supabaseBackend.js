@@ -199,5 +199,15 @@ export function createSupabaseBackend() {
       if (error || !data) return null;
       return data.value;
     },
+    async verifyAdminPin(pin) {
+      const { data, error } = await sb.rpc('verify_admin_pin', { p_pin: pin });
+      if (error) throw error;
+      return !!data;
+    },
+    async changeAdminPin(currentPin, newPin) {
+      const { data, error } = await sb.rpc('change_admin_pin', { p_current: currentPin, p_new: newPin });
+      if (error) throw error;
+      return !!data;
+    },
   };
 }

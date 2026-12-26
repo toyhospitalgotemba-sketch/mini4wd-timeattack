@@ -206,6 +206,12 @@ export function createLocalBackend() {
     async deleteTrack(id) { await this.listTracks(); db.tracks = db.tracks.filter((t) => t.id !== id); save(false); },
     async reorderTracks(ids) { await this.listTracks(); db.tracks.sort((a,b)=>ids.indexOf(a.id)-ids.indexOf(b.id)); db.tracks.forEach((t,i)=>t.sort=i+1); save(false); },
     async getAdultPin() { load(); return db.adultPin; },
+    async verifyAdminPin(pin) { load(); return pin === db.adultPin; },
+    async changeAdminPin(currentPin, newPin) {
+      load();
+      if (currentPin !== db.adultPin || !/^[0-9]{4}$/.test(newPin)) return false;
+      db.adultPin = newPin; save(); return true;
+    },
     async resetDemo() { localStorage.removeItem(KEY); localStorage.removeItem(SESSION); load(); save(); },
   };
 }

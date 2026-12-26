@@ -73,7 +73,6 @@ export default function Home() {
           </div>
           <button type="button" className="btn out" disabled={busy} onClick={hideMe}>なまえを こうほから けす</button>
           <button type="button" className="btn line" disabled={busy} onClick={async () => { await api.signOut(); nav('/login', { replace: true }); }}>ログアウト</button>
-          <button type="button" className="btn gray" onClick={() => setProfile(false)}>とじる</button>
         </Dialog>
       )}
       {toast}

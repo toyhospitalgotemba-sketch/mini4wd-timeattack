@@ -140,7 +140,7 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
         <div className="d-settings" role="dialog" aria-label="音楽とモニターの設定">
           <div className="row between">
             <h2>⚙ 音楽・モニター設定</h2>
-            <button type="button" className="d-set-close" onClick={onClose} aria-label="とじる">✕ とじる</button>
+            <button type="button" className="d-set-close" onClick={onClose} aria-label="とじる">×</button>
           </div>
           <div className="d-set-sec">
             <div className="d-set-label">音</div>

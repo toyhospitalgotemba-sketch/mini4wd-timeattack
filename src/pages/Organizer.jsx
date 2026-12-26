@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useApp } from '../store.jsx';
 import { Chevron, Dialog, Icon, PageHead, PinPad, useToast } from '../components/ui.jsx';
 import { formatDateShort, todayStr } from '../lib/format.js';
-import { hasAdminSession, lockAdmin, unlockAdmin } from '../lib/adminSession.js';
+import { changeAdminPin, hasAdminSession, lockAdmin, unlockAdmin } from '../lib/adminSession.js';
 
 function EventRows({ events, onSetLive, busyId, showEdit }) {
   if (!events.length) return <p className="hint">まだ開催がありません</p>;
@@ -33,12 +33,16 @@ function EventRows({ events, onSetLive, busyId, showEdit }) {
 }
 
 export default function Organizer() {
-  const { me, events, liveEvent, api, loading } = useApp();
+  const { me, meId, events, liveEvent, api, loading } = useApp();
   const nav = useNavigate();
   const loc = useLocation();
   const [unlocked, setUnlocked] = useState(() => hasAdminSession());
   const [pinError, setPinError] = useState('');
-  const [panel, setPanel] = useState(null); // live | events | demo
+  const [panel, setPanel] = useState(null); // live | events | demo | pin
+  const [pinStep, setPinStep] = useState('current');
+  const [pinCurrent, setPinCurrent] = useState('');
+  const [pinNew, setPinNew] = useState('');
+  const [pinChangeError, setPinChangeError] = useState('');
   const [wifiId, setWifiId] = useState(() => localStorage.getItem('m4wd-wifi-id') || '');
   const [wifiPw, setWifiPw] = useState(() => localStorage.getItem('m4wd-wifi-pw') || '');
   const saveWifi = () => {
@@ -67,8 +71,8 @@ export default function Organizer() {
     return real.find((e) => e.event_date >= todayStr()) || real[real.length - 1] || null;
   }, [events]);
 
-  const unlock = (pin) => {
-    if (!unlockAdmin(pin)) {
+  const unlock = async (pin) => {
+    if (!(await unlockAdmin(pin))) {
       setPinError('ばんごうが ちがうよ');
       return;
     }
@@ -131,16 +135,42 @@ export default function Organizer() {
     }
   };
 
+  const backTo = me || meId ? '/' : '/login';
   const closeOrganizer = () => {
     lockAdmin();
-    nav(me ? '/' : '/login', { replace: true });
+    nav(backTo, { replace: true });
+  };
+  const openPinChange = () => {
+    setPinStep('current'); setPinCurrent(''); setPinNew(''); setPinChangeError('');
+    setPanel('pin');
+  };
+  const submitPinChange = async (pin) => {
+    setPinChangeError('');
+    if (pinStep === 'current') { setPinCurrent(pin); setPinStep('new'); return; }
+    if (pinStep === 'new') { setPinNew(pin); setPinStep('confirm'); return; }
+    if (pin !== pinNew) {
+      setPinStep('new'); setPinNew(''); setPinChangeError('新しい番号が合わないよ。もう一度入れてね');
+      return;
+    }
+    try {
+      const ok = await changeAdminPin(pinCurrent, pinNew);
+      if (!ok) {
+        setPinStep('current'); setPinCurrent(''); setPinNew('');
+        setPinChangeError('今の番号が違うよ');
+        return;
+      }
+      setPanel(null); setPinCurrent(''); setPinNew('');
+      say('主催者の番号を変えたよ');
+    } catch {
+      setPinChangeError('番号を変えられなかったよ。先にSQLを実行してね');
+    }
   };
 
   if (!unlocked) {
     return (
       <div className="organizer-page">
         <div className="organizer-checker" aria-hidden="true" />
-        <PageHead title="主催者ページ" back={me ? '/' : '/login'} />
+        <PageHead title="主催者ページ" back={backTo} />
         <div className="card" style={{ alignItems: 'stretch' }}>
           <div className="label" style={{ textAlign: 'center' }}>管理者の ばんごう</div>
           <p className="hint" style={{ textAlign: 'center' }}>設定する人が使うページだよ。</p>
@@ -163,7 +193,7 @@ export default function Organizer() {
       <div className="organizer-checker" aria-hidden="true" />
       <PageHead
         title="主催者ページ"
-        back={me ? '/' : '/login'}
+        back={backTo}
         right={(
           <button type="button" className="gear-btn" aria-label="主催者ページを閉じる" onClick={closeOrganizer}>
             <Icon k="gear" size={26} />
@@ -182,7 +212,7 @@ export default function Organizer() {
             </div>
             {shownEvent?.course_name && <div className="organizer-live-sub">{shownEvent.course_name}{shownEvent.is_demo ? '（デモ）' : ''}</div>}
           </div>
-          <button type="button" className="btn line sm" onClick={() => setPanel('live')}>開催中を切り替える</button>
+          <button type="button" className="btn line sm" onClick={() => setPanel('live')}>変更</button>
         </div>
       </section>
 
@@ -202,7 +232,7 @@ export default function Organizer() {
             <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
             <span style={{ width: 44, height: 44, borderRadius: '50%', background: '#e5484d', display: 'block' }} />
           </span>
-          <small>スタートシグナル</small>
+          <small>シグナル</small>
           {!me && <span className="organizer-tile-note">ログインが必要</span>}
         </Link>
       </div>
@@ -227,15 +257,18 @@ export default function Organizer() {
           <span className="organizer-row-icon"><Icon k="users" size={28} /></span>
           <span className="grow">名前と記録</span><Chevron />
         </Link>
+        <button type="button" className="organizer-row" onClick={openPinChange}>
+          <span className="organizer-row-icon"><Icon k="gear" size={28} /></span>
+          <span className="grow">主催者の番号を変える</span><Chevron />
+        </button>
       </div>
 
       {panel === 'live' && (
-        <Dialog onClose={() => setPanel(null)} label="開催中を切り替える">
-          <h2 className="label" style={{ fontSize: 22 }}>開催中を切り替える</h2>
+        <Dialog onClose={() => setPanel(null)} label="変更">
+          <h2 className="label" style={{ fontSize: 22 }}>変更</h2>
           <p className="hint">タイム入力・カメラ計測・モニターで使う開催を選ぶよ。コースも「変更」から直せるよ。</p>
           <Link className="btn blue big" to="/events/new">＋ 開催日を追加</Link>
           <EventRows events={sorted} onSetLive={setLive} busyId={busyId} showEdit />
-          <button type="button" className="btn gray" onClick={() => setPanel(null)}>とじる</button>
         </Dialog>
       )}
 
@@ -270,7 +303,15 @@ export default function Organizer() {
               デモレースを作る
             </button>
           )}
-          <button type="button" className="btn gray" onClick={() => setPanel(null)}>とじる</button>
+        </Dialog>
+      )}
+      {panel === 'pin' && (
+        <Dialog onClose={() => setPanel(null)} label="主催者の番号を変える">
+          <h2 className="label" style={{ fontSize: 22 }}>主催者の番号を変える</h2>
+          <p className="hint" style={{ textAlign: 'center' }}>
+            {pinStep === 'current' ? '今の番号を入れてね' : pinStep === 'new' ? '新しい4桁の番号を入れてね' : '新しい番号をもう一度入れてね'}
+          </p>
+          <PinPad key={pinStep} onComplete={submitPinChange} error={pinChangeError} />
         </Dialog>
       )}
       {toast}
