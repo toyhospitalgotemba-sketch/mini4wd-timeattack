@@ -704,7 +704,6 @@ function CourseView({ ev, phone }) {
       <aside className="course-side" style={{ paddingBottom: phone ? 170 : 230 }}>
         <div className="course-name">{name}</div>
         {!ev?.course_url && <div className="course-length">{COURSE_LENGTH}</div>}
-        <div className="course-hint">QRを よみとると<br />スマホで アプリが開くよ</div>
         {url && (showPage
           ? <button type="button" className="course-open" onClick={() => setShowPage(false)}>‹ コース図に もどる</button>
           : <button type="button" className="course-open" onClick={() => setShowPage(true)}>ページを開く</button>)}

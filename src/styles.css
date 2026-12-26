@@ -607,3 +607,9 @@ html[data-theme="dark"] .home-event { background: #22336b; }
 .rules-icon { width: 44px; padding: 0; flex: none; }
 .pcol .blk { position: relative; overflow: hidden; border-radius: 8px 8px 0 0; background: linear-gradient(180deg, #ffffff 0%, #f3f5f8 58%, #d9dee7 100%); color: #24304d; font-family: "Hiragino Maru Gothic ProN", "Arial Rounded MT Bold", Arial, sans-serif; font-weight: 700; letter-spacing: -0.04em; line-height: 1; box-shadow: inset 0 10px 0 rgba(255,255,255,.95), inset -16px 0 22px rgba(30,45,80,.14), inset 0 -14px 20px rgba(30,45,80,.10), 0 14px 26px rgba(0,0,0,.30); text-shadow: none; }
 .pcol .blk::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9px; background: repeating-conic-gradient(#222 0 25%, #fff 0 50%); background-size: 9px 9px; }
+.course-side { width: 260px; gap: 18px; }
+.course-name { font-size: 40px; }
+.course-length { font-size: 30px; }
+.course-open { font-size: 26px; padding: 16px 28px; }
+.course-view.phone .course-frame { height: 58%; }
+.course-view.phone .course-side { width: auto; }
