@@ -86,6 +86,20 @@ function MusicBar({ soundOn, setSoundOn, pausedForAward, onToggleSound, register
     const a = ref.current; if (!a || !t) return;
     if (playing && soundOn && !pausedForAward) a.play().catch(() => setPlaying(false)); else a.pause();
   }, [playing, soundOn, pausedForAward, t?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+  // アプリを閉じる／画面から離れる／モニターを離れるときは、音楽を止める。
+  useEffect(() => {
+    const stop = () => { setPlaying(false); ref.current?.pause(); };
+    const onVisibility = () => { if (document.hidden) stop(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', stop);
+    window.addEventListener('beforeunload', stop);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', stop);
+      window.removeEventListener('beforeunload', stop);
+      ref.current?.pause();
+    };
+  }, []);
   const randomIdx = () => tracks.length < 2 ? 0 : (() => { let n; do { n=Math.floor(Math.random()*tracks.length); } while(n===idx%tracks.length); return n; })();
   const next = () => { if (!tracks.length) return; setIdx(shuffle ? randomIdx() : (idx+1)%tracks.length); setCurrent(0); };
   const prev = () => { if (!tracks.length) return; if (ref.current && ref.current.currentTime>3) { ref.current.currentTime=0; return; } setIdx(shuffle ? randomIdx() : (idx-1+tracks.length)%tracks.length); setCurrent(0); };
@@ -339,6 +353,25 @@ export default function Display() {
       if (e.key === 'ArrowLeft') goRef.current(-1); if (e.key === 'ArrowRight') goRef.current(1);
     };
     window.addEventListener('keydown', h); return () => window.removeEventListener('keydown', h);
+  }, []);
+
+  // 表彰式の音楽も、アプリを閉じる／画面から離れるときに止める。
+  useEffect(() => {
+    const stop = () => {
+      awardMusicAttempt.current += 1;
+      stopFanfare();
+      setAwardMusicPaused(false);
+    };
+    const onVisibility = () => { if (document.hidden) stop(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', stop);
+    window.addEventListener('beforeunload', stop);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', stop);
+      window.removeEventListener('beforeunload', stop);
+      stopFanfare();
+    };
   }, []);
 
   // 表彰式の音楽は、画面が落ち着いてから裏側で読み込んでおく。

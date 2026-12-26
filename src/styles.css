@@ -530,3 +530,18 @@ html[data-theme="dark"] .organizer-row-icon { background: #22336b; color: #7fb2f
   .organizer-tile { min-height: 172px; }
   .organizer-tile-art { height: 94px !important; }
 }
+
+/* 2026-12-26: 次の開催の右にログイン中の人、下タブ右端は設定 */
+.home-event {
+  display: flex; align-items: center; gap: 12px;
+  background: #eef4ff; border-radius: 16px; padding: 14px 16px;
+}
+.home-profile {
+  flex: none; width: 76px; border: 0; background: none; padding: 0;
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  color: var(--muted); font-size: 13px; font-weight: 800; cursor: pointer;
+}
+.home-profile span {
+  max-width: 76px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+html[data-theme="dark"] .home-event { background: #22336b; }

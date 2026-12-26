@@ -150,7 +150,7 @@ export function BottomNav() {
     ['/machines', 'car', tx('マシン', 'マシン')],
     ['/input', 'time', tx('タイム', 'タイム')],
     ['/schedule', 'cal', tx('予定', '予定')],
-    ['/ranking', 'trophy', tx('順位', '順位')],
+    ['/organizer', 'gear', tx('設定', '設定')],
   ];
   return (
     <nav className="nav" aria-label="メニュー">
