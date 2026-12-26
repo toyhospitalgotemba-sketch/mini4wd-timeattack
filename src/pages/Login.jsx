@@ -38,7 +38,7 @@ export default function Login() {
             <circle cx="24" cy="24" r="1.6" fill="#fff" />
           </svg>
         </button><span className="powered-text"><span>Powered by</span><span>御殿場おもちゃ病院</span></span>
-        <img src={HOSPITAL_LOGO} alt="" width="47" height="47" />
+        <img src={HOSPITAL_LOGO} alt="" width="52" height="52" />
       </div>
     </div>
   );
