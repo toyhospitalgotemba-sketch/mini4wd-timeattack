@@ -27,7 +27,7 @@ export default function Login() {
       <Link to="/signup" className="btn blue big">＋ あたらしく とうろく</Link>
       <div className="powered-by">
         <button type="button" aria-label="管理者" onClick={() => nav('/admin-login')} style={{ background: 'none', border: 'none', padding: 4, lineHeight: 0 }}>
-          <svg viewBox="0 0 48 48" width="42" height="42" aria-hidden="true">
+          <svg viewBox="0 0 48 48" width="36" height="36" aria-hidden="true">
             <circle cx="24" cy="24" r="21" fill="#20242c" />
             <circle cx="24" cy="24" r="16.5" fill="none" stroke="#596273" strokeWidth="2" strokeDasharray="3 3" />
             <circle cx="24" cy="24" r="12" fill="#d9dee8" />
@@ -38,7 +38,7 @@ export default function Login() {
             <circle cx="24" cy="24" r="1.6" fill="#fff" />
           </svg>
         </button><span className="powered-text"><span>Powered by</span><span>御殿場おもちゃ病院</span></span>
-        <img src={HOSPITAL_LOGO} alt="" width="44" height="44" />
+        <img src={HOSPITAL_LOGO} alt="" width="36" height="36" />
       </div>
     </div>
   );
